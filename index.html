@@ -64,6 +64,12 @@ small{color:#64748b}
 
 <div class="card">
 <h2>مرحباً بك في لوحة الإدارة</h2>
+
+<button id="backupBtn" onclick="downloadBackup()">
+تنزيل نسخة احتياطية
+</button>
+<div id="backupMsg" class="message"></div>
+
 <button class="secondary" onclick="logout()">تسجيل الخروج</button>
 </div>
 
@@ -204,6 +210,127 @@ function message(id,text,success=false){
 
 function money(value){
  return Number(value||0).toFixed(2);
+}
+
+/* النسخ الاحتياطي */
+async function downloadBackup(){
+ const btn=document.getElementById("backupBtn");
+
+ btn.disabled=true;
+ btn.textContent="جاري تجهيز النسخة الاحتياطية...";
+ message("backupMsg","جاري تصدير بيانات الجداول، يرجى الانتظار...");
+
+ try{
+  const {data:adminData,error:adminError}=await db.rpc("is_admin");
+
+  if(adminError||adminData!==true){
+   throw new Error("تعذر التحقق من صلاحية المدير.");
+  }
+
+  const tableNames=[
+   "students",
+   "subscriptions",
+   "payments",
+   "admin_users",
+   "monthly_dues",
+   "payment_allocations",
+   "student_balance_movements",
+   "student_status_history"
+  ];
+
+  const backupData={};
+
+  for(const tableName of tableNames){
+   let allRows=[];
+   let from=0;
+   const pageSize=1000;
+
+   while(true){
+    const {data,error}=await db
+     .from(tableName)
+     .select("*")
+     .range(from,from+pageSize-1);
+
+    if(error){
+     throw new Error(
+      "فشل تصدير جدول "+tableName+": "+error.message
+     );
+    }
+
+    const rows=data||[];
+    allRows=allRows.concat(rows);
+
+    if(rows.length<pageSize){
+     break;
+    }
+
+    from+=pageSize;
+   }
+
+   backupData[tableName]=allRows;
+  }
+
+  const now=new Date();
+
+  const backup={
+   backup_name:"Al-Oula-Backup",
+   created_at:now.toISOString(),
+   project:"Al-Oula Institute",
+   format_version:1,
+   tables:backupData
+  };
+
+  const json=JSON.stringify(backup,null,2);
+  const blob=new Blob([json],{
+   type:"application/json;charset=utf-8"
+  });
+
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+
+  const datePart=[
+   now.getFullYear(),
+   String(now.getMonth()+1).padStart(2,"0"),
+   String(now.getDate()).padStart(2,"0")
+  ].join("-");
+
+  const timePart=[
+   String(now.getHours()).padStart(2,"0"),
+   String(now.getMinutes()).padStart(2,"0"),
+   String(now.getSeconds()).padStart(2,"0")
+  ].join("-");
+
+  link.href=url;
+  link.download="Al-Oula-Backup-"+datePart+"-"+timePart+".json";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+
+  const totalRows=tableNames.reduce(
+   (sum,name)=>sum+backupData[name].length,0
+  );
+
+  message(
+   "backupMsg",
+   "تم تنزيل النسخة الاحتياطية بنجاح. عدد السجلات: "+totalRows,
+   true
+  );
+
+ }catch(error){
+  console.error("Backup error:",error);
+
+  message(
+   "backupMsg",
+   "لم تكتمل النسخة الاحتياطية: "+error.message
+  );
+
+ }finally{
+  btn.disabled=false;
+  btn.textContent="تنزيل نسخة احتياطية";
+ }
 }
 
 async function login(){
