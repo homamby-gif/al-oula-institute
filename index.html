@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html><html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,41 +46,31 @@ small{color:#64748b}
 <header>
 <h1>معهد العلا التعليمي</h1>
 <p>نحو مستقبل تعليمي أفضل</p>
-</header>
-
-<div class="container">
+</header><div class="container">
 <section id="login" class="card">
 <h2>تسجيل دخول الإدارة</h2>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
 <button id="loginBtn" onclick="login()">تسجيل الدخول</button>
 <div id="loginMsg" class="message"></div>
-</section>
-
-<section id="app" class="hidden">
+</section><section id="app" class="hidden">
 <div class="card">
 <h2>مرحباً بك في لوحة الإدارة</h2>
 <button id="backupBtn" onclick="downloadBackup()">تنزيل نسخة احتياطية PDF</button>
 <div id="backupMsg" class="message"></div>
 <button class="secondary" onclick="logout()">تسجيل الخروج</button>
-</div>
-
-<div class="grid">
+</div><div class="grid">
 <div class="stat"><strong id="studentCount">0</strong>الطلاب</div>
 <div class="stat"><strong id="subscriptionCount">0</strong>الاشتراكات</div>
 <div class="stat"><strong id="paymentCount">0</strong>الدفعات</div>
 <div class="stat"><strong id="dueCount">0</strong>الأقساط</div>
-</div>
-
-<div class="nav">
+</div><div class="nav">
 <button onclick="showPage('students')">الطلاب</button>
 <button onclick="showPage('subscriptions')">الاشتراكات</button>
 <button onclick="showPage('payments')">الدفعات</button>
 <button onclick="showPage('dues')">الأقساط الشهرية</button>
 <button onclick="showPage('reports')">التقارير</button>
-</div>
-
-<section id="students" class="page card">
+</div><section id="students" class="page card">
 <h2>إدارة الطلاب</h2>
 <h3>إضافة طالب جديد</h3>
 <input id="studentName" placeholder="اسم الطالب الكامل">
@@ -95,9 +84,7 @@ small{color:#64748b}
 <h3>قائمة الطلاب</h3>
 <input id="studentSearch" placeholder="ابحث بالاسم أو رقم الطالب" oninput="searchStudents()">
 <div id="studentsList">جاري التحميل...</div>
-</section>
-
-<section id="subscriptions" class="page card hidden">
+</section><section id="subscriptions" class="page card hidden">
 <h2>إدارة الاشتراكات</h2>
 <select id="subStudent"></select>
 <input id="subAmount" type="number" min="0" step="0.01" placeholder="القسط الشهري">
@@ -118,9 +105,7 @@ small{color:#64748b}
 <hr>
 <h3>سجل الاشتراكات</h3>
 <div id="subscriptionsList"></div>
-</section>
-
-<section id="payments" class="page card hidden">
+</section><section id="payments" class="page card hidden">
 <h2>تسجيل دفعة مالية</h2>
 <select id="payStudent"></select>
 <input id="payAmount" type="number" min="0" step="0.01" placeholder="قيمة الدفعة">
@@ -138,9 +123,7 @@ small{color:#64748b}
 <hr>
 <h3>سجل الدفعات</h3>
 <div id="paymentsList"></div>
-</section>
-
-<section id="dues" class="page card hidden">
+</section><section id="dues" class="page card hidden">
 <h2>الأقساط الشهرية</h2>
 <p>تُنشأ الأقساط من تاريخ بداية الاشتراك، مع منع تكرار قسط الشهر نفسه.</p>
 <button onclick="generateMonthlyDues()">توليد الأقساط الشهرية</button>
@@ -155,9 +138,7 @@ small{color:#64748b}
 <div id="duesCurrencyTotals"></div>
 <hr>
 <div id="monthlyDuesList">جاري التحميل...</div>
-</section>
-
-<section id="reports" class="page card hidden">
+</section><section id="reports" class="page card hidden">
 <h2>التقارير والإحصائيات</h2>
 <p>عدد الطلاب: <strong id="reportStudents">0</strong></p>
 <p>عدد الاشتراكات: <strong id="reportSubs">0</strong></p>
@@ -166,9 +147,7 @@ small{color:#64748b}
 <div id="currencyReports"></div>
 </section>
 </section>
-</div>
-
-<script>
+</div><script>
 const SUPABASE_URL="https://iwcckeeqkdzhbcrjaati.supabase.co";
 const SUPABASE_KEY="sb_publishable_alGYs3zGvicQNzqLx5KVjA_GrBo6SHU";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -194,368 +173,485 @@ function money(value){
  return Number(value||0).toFixed(2);
 }
 
-/* إنشاء نسخة PDF */
-async function downloadBackup(){
- const btn=document.getElementById("backupBtn");
- btn.disabled=true;
- btn.textContent="جاري تجهيز ملف PDF...";
- message("backupMsg","جاري جمع البيانات وتجهيز التقرير، يرجى الانتظار...");
+/* أدوات النسخ الاحتياطي */
+function backupDate(value){
+ if(!value) return "-";
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime())) return String(value);
+ return d.toLocaleString("ar");
+}
 
- let reportElement=null;
+function backupCell(value){
+ if(value===null||value===undefined||value==="") return "-";
+ if(typeof value==="boolean") return value?"نعم":"لا";
+ if(typeof value==="object") return JSON.stringify(value);
+ return String(value);
+}
 
- try{
-  if(typeof html2pdf==="undefined"){
-   throw new Error("تعذر تحميل أداة إنشاء PDF. تحقق من اتصال الإنترنت.");
-  }
+function backupTable(title,headers,rows){
+ let html=`
+ <section class="pdf-section">
+  <h2>${escapeHTML(title)}</h2>
+  <table>
+   <thead><tr>${headers.map(h=>`<th>${escapeHTML(h)}</th>`).join("")}</tr></thead>
+   <tbody>`;
 
-  const {data:adminData,error:adminError}=await db.rpc("is_admin");
-  if(adminError||adminData!==true){
-   throw new Error("تعذر التحقق من صلاحية المدير.");
-  }
-
-  const tableNames=[
-   "students","subscriptions","payments","admin_users",
-   "monthly_dues","payment_allocations",
-   "student_balance_movements","student_status_history"
-  ];
-
-  const backupData={};
-
-  for(const tableName of tableNames){
-   let allRows=[];
-   let from=0;
-   const pageSize=1000;
-
-   while(true){
-    const {data,error}=await db.from(tableName)
-     .select("*").range(from,from+pageSize-1);
-
-    if(error) throw new Error("فشل قراءة جدول "+tableName+": "+error.message);
-
-    const rows=data||[];
-    allRows=allRows.concat(rows);
-    if(rows.length<pageSize) break;
-    from+=pageSize;
-   }
-   backupData[tableName]=allRows;
-  }
-
-  const getStudentName=id=>{
-   const s=backupData.students.find(x=>x.id===id);
-   return s?s.full_name:"طالب غير معروف";
-  };
-
-  const getStudentNumber=id=>{
-   const s=backupData.students.find(x=>x.id===id);
-   return s?s.student_number:"-";
-  };
-
-  const dateText=value=>{
-   if(!value) return "-";
-   return String(value).replace("T"," ").replace("Z","");
-  };
-
-  const makeTable=(title,headers,rows)=>{
-   let html=`<section class="pdf-section">
-   <h2>${title}</h2><table><thead><tr>
-   ${headers.map(h=>`<th>${h}</th>`).join("")}
-   </tr></thead><tbody>`;
-
-   if(!rows.length){
-    html+=`<tr><td colspan="${headers.length}" class="empty">لا توجد سجلات</td></tr>`;
-   }else{
-    rows.forEach(row=>{
-     html+="<tr>"+row.map(cell=>`<td>${escapeHTML(cell)}</td>`).join("")+"</tr>";
-    });
-   }
-   return html+"</tbody></table></section>";
-  };
-
-  const studentsRows=backupData.students.map(s=>[
-   s.student_number,s.full_name,s.phone||"-",s.guardian_name||"-",
-   s.class_name||"-",s.is_active===false?"متوقف":"فعال",
-   s.billing_enabled?"مفعّل":"غير مفعّل"
-  ]);
-
-  const subscriptionsRows=backupData.subscriptions.map(s=>[
-   getStudentNumber(s.student_id),getStudentName(s.student_id),
-   money(s.amount)+" "+s.currency,s.start_date,s.end_date||"-"
-  ]);
-
-  const paymentsRows=backupData.payments.map(p=>[
-   getStudentNumber(p.student_id),getStudentName(p.student_id),
-   money(p.amount)+" "+p.currency,dateText(p.payment_date),p.notes||"-"
-  ]);
-
-  const duesRows=backupData.monthly_dues.map(d=>[
-   getStudentNumber(d.student_id),getStudentName(d.student_id),d.due_month,
-   money(d.amount)+" "+d.currency,money(d.paid_amount)+" "+d.currency,
-   money(Number(d.amount)-Number(d.paid_amount))+" "+d.currency
-  ]);
-
-  const allocationsRows=backupData.payment_allocations.map(a=>{
-   const payment=backupData.payments.find(p=>p.id===a.payment_id);
-   const due=backupData.monthly_dues.find(d=>d.id===a.due_id);
-   return [
-    payment?getStudentName(payment.student_id):"-",
-    due?due.due_month:"-",money(a.amount),dateText(a.created_at)
-   ];
+ if(!rows.length){
+  html+=`<tr><td colspan="${headers.length}" class="empty">لا توجد سجلات في هذا الجدول</td></tr>`;
+ }else{
+  rows.forEach(row=>{
+   html+="<tr>"+row.map(cell=>`<td>${escapeHTML(backupCell(cell))}</td>`).join("")+"</tr>";
   });
-
-  const balancesRows=backupData.student_balance_movements.map(b=>[
-   getStudentNumber(b.student_id),getStudentName(b.student_id),
-   b.movement_type==="credit"?"إضافة رصيد":"استخدام رصيد",
-   money(b.amount)+" "+b.currency,b.notes||"-",dateText(b.created_at)
-  ]);
-
-  const statusRows=backupData.student_status_history.map(h=>[
-   getStudentNumber(h.student_id),getStudentName(h.student_id),
-   h.status==="active"?"فعال":"متوقف",dateText(h.changed_at),h.notes||"-"
-  ]);
-
-  const adminRows=backupData.admin_users.map((a,i)=>[
-   i+1,"حساب مدير مسجل"
-  ]);
-
-  const now=new Date();
-  const createdAt=now.toLocaleString("ar");
-  const totalRows=tableNames.reduce((sum,name)=>sum+backupData[name].length,0);
-
-  const currencyTotals={};
-  backupData.monthly_dues.forEach(d=>{
-   const c=d.currency;
-   if(!currencyTotals[c]) currencyTotals[c]={total:0,paid:0,remaining:0};
-   currencyTotals[c].total+=Number(d.amount);
-   currencyTotals[c].paid+=Number(d.paid_amount);
-   currencyTotals[c].remaining+=Number(d.amount)-Number(d.paid_amount);
-  });
-
-  const summaryRows=Object.entries(currencyTotals).map(([currency,t])=>[
-   currency,money(t.total),money(t.paid),money(t.remaining)
-  ]);
-
-  reportElement=document.createElement("div");
-  reportElement.id="pdfBackupReport";
-  reportElement.dir="rtl";
-  reportElement.lang="ar";
-
-  /* التعديل الأساسي: وضع التقرير داخل الصفحة بشكل مؤقت ومرئي */
-  reportElement.style.cssText=[
-   "position:absolute",
-   "left:0",
-   "top:0",
-   "width:780px",
-   "background:#ffffff",
-   "z-index:999999",
-   "display:block",
-   "visibility:visible",
-   "opacity:1"
-  ].join(";");
-
-  reportElement.innerHTML=`
-  <div class="pdf-report">
-   <style>
-    #pdfBackupReport *{box-sizing:border-box}
-    .pdf-report{
-     width:780px;padding:28px;background:#fff;color:#17233b;
-     font-family:Arial,sans-serif;direction:rtl;text-align:right;
-     font-size:12px;line-height:1.6;
-    }
-    .pdf-header{
-     background:#142b50;color:white;text-align:center;
-     padding:25px 15px;border-radius:10px;margin-bottom:20px;
-    }
-    .pdf-header h1{font-size:25px;margin:0 0 8px}
-    .pdf-header p{margin:0;color:#e0eaf8}
-    .pdf-info{
-     background:#f0f5fb;padding:14px;border-radius:8px;
-     margin-bottom:18px;
-    }
-    .pdf-info p{margin:4px 0}
-    .pdf-section{margin-top:20px;page-break-inside:auto}
-    .pdf-section h2{
-     color:#17365f;font-size:17px;
-     border-bottom:2px solid #1b477b;padding-bottom:7px;
-     margin-bottom:10px;
-    }
-    table{width:100%;border-collapse:collapse;font-size:10px}
-    th{
-     background:#1b477b;color:white;padding:8px;
-     border:1px solid #d5dce8;
-    }
-    td{
-     padding:7px;border:1px solid #d5dce8;
-     overflow-wrap:anywhere;
-    }
-    tr:nth-child(even){background:#f3f6fa}
-    .empty{text-align:center;color:#64748b;padding:12px}
-    .pdf-footer{
-     margin-top:25px;text-align:center;color:#64748b;
-     border-top:1px solid #ddd;padding-top:10px;font-size:10px;
-    }
-   </style>
-
-   <div class="pdf-header">
-    <h1>معهد العلا التعليمي</h1>
-    <p>تقرير النسخة الاحتياطية للبيانات</p>
-   </div>
-
-   <div class="pdf-info">
-    <p><strong>تاريخ إنشاء النسخة:</strong> ${escapeHTML(createdAt)}</p>
-    <p><strong>عدد السجلات الإجمالي:</strong> ${totalRows}</p>
-    <p><strong>عدد الطلاب:</strong> ${backupData.students.length}</p>
-    <p><strong>عدد الاشتراكات:</strong> ${backupData.subscriptions.length}</p>
-    <p><strong>عدد الدفعات:</strong> ${backupData.payments.length}</p>
-    <p><strong>عدد الأقساط:</strong> ${backupData.monthly_dues.length}</p>
-   </div>
-
-   ${makeTable("ملخص الأقساط حسب العملة",["العملة","إجمالي الأقساط","المدفوع","المتبقي"],summaryRows)}
-   ${makeTable("1 - سجل الطلاب",["رقم الطالب","اسم الطالب","الهاتف","ولي الأمر","الصف","الحالة","الفوترة"],studentsRows)}
-   ${makeTable("2 - سجل الاشتراكات",["رقم الطالب","اسم الطالب","القسط الشهري","تاريخ البداية","تاريخ النهاية"],subscriptionsRows)}
-   ${makeTable("3 - سجل الدفعات",["رقم الطالب","اسم الطالب","المبلغ","تاريخ الدفع","ملاحظات"],paymentsRows)}
-   ${makeTable("4 - الأقساط الشهرية",["رقم الطالب","اسم الطالب","الشهر","قيمة القسط","المدفوع","المتبقي"],duesRows)}
-   ${makeTable("5 - توزيع الدفعات",["اسم الطالب","شهر القسط","المبلغ الموزع","تاريخ التوزيع"],allocationsRows)}
-   ${makeTable("6 - حركات أرصدة الطلاب",["رقم الطالب","اسم الطالب","نوع الحركة","المبلغ","ملاحظات","التاريخ"],balancesRows)}
-   ${makeTable("7 - سجل حالات الطلاب",["رقم الطالب","اسم الطالب","الحالة","تاريخ التغيير","ملاحظات"],statusRows)}
-   ${makeTable("8 - حسابات الإدارة",["الرقم","الوصف"],adminRows)}
-
-   <div class="pdf-footer">معهد العلا التعليمي - نسخة بيانات احتياطية</div>
-  </div>`;
-
-  document.body.appendChild(reportElement);
-
-  /* انتظار تجهيز التقرير قبل التقاطه */
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-
-  if(!reportElement.querySelector(".pdf-report") ||
-     reportElement.innerText.trim().length===0){
-   throw new Error("لم يتم إنشاء محتوى التقرير.");
-  }
-
-  const fileName=
-   "Al-Oula-Backup-"+
-   now.getFullYear()+"-"+
-   String(now.getMonth()+1).padStart(2,"0")+"-"+
-   String(now.getDate()).padStart(2,"0")+"-"+
-   String(now.getHours()).padStart(2,"0")+"-"+
-   String(now.getMinutes()).padStart(2,"0")+"-"+
-   String(now.getSeconds()).padStart(2,"0")+".pdf";
-
-  await html2pdf().set({
-   margin:[10,8,10,8],
-   filename:fileName,
-   image:{type:"jpeg",quality:0.98},
-   html2canvas:{
-    scale:2,
-    useCORS:true,
-    backgroundColor:"#ffffff",
-    scrollY:0,
-    windowWidth:800
-   },
-   jsPDF:{
-    unit:"mm",
-    format:"a4",
-    orientation:"landscape"
-   },
-   pagebreak:{mode:["css","legacy"]}
-  }).from(reportElement.querySelector(".pdf-report")).save();
-
-  message("backupMsg","تم تنزيل نسخة PDF بنجاح. عدد السجلات: "+totalRows,true);
-
- }catch(error){
-  console.error("PDF backup error:",error);
-  message("backupMsg","لم تكتمل النسخة الاحتياطية: "+error.message);
- }finally{
-  if(reportElement&&reportElement.parentNode){
-   reportElement.parentNode.removeChild(reportElement);
-  }
-  btn.disabled=false;
-  btn.textContent="تنزيل نسخة احتياطية PDF";
  }
+
+ return html+"</tbody></table></section>";
+}
+
+async function fetchAllRows(tableName){
+ const result=[];
+ const pageSize=500;
+ let start=0;
+
+ while(true){
+  const {data,error}=await db.from(tableName)
+   .select("*")
+   .range(start,start+pageSize-1);
+
+  if(error){
+   throw new Error("فشل قراءة جدول "+tableName+": "+error.message);
+  }
+
+  const rows=data||[];
+  result.push(...rows);
+
+  if(rows.length<pageSize) break;
+  start+=pageSize;
+ }
+
+ return result;
+}
+
+function buildBackupReport(data,createdAt){
+ const studentMap=new Map(data.students.map(s=>[s.id,s]));
+ const paymentMap=new Map(data.payments.map(p=>[p.id,p]));
+ const dueMap=new Map(data.monthly_dues.map(d=>[d.id,d]));
+
+ const studentName=id=>studentMap.get(id)?.full_name||"طالب غير معروف";
+ const studentNumber=id=>studentMap.get(id)?.student_number??"-";
+
+ const totalRows=Object.values(data).reduce((sum,rows)=>sum+rows.length,0);
+
+ const currencyTotals={};
+ data.monthly_dues.forEach(d=>{
+  const currency=d.currency||"غير محدد";
+  if(!currencyTotals[currency]){
+   currencyTotals[currency]={total:0,paid:0,remaining:0};
+  }
+  const amount=Number(d.amount)||0;
+  const paid=Number(d.paid_amount)||0;
+  currencyTotals[currency].total+=amount;
+  currencyTotals[currency].paid+=paid;
+  currencyTotals[currency].remaining+=amount-paid;
+ });
+
+ const summaryRows=Object.entries(currencyTotals).map(([currency,t])=>[
+  currency,money(t.total),money(t.paid),money(t.remaining)
+ ]);
+
+ const studentRows=data.students.map(s=>[
+  s.student_number,s.full_name,s.phone,s.guardian_name,s.class_name,
+  s.notes,s.is_active===false?"متوقف":"فعال",
+  s.stopped_at?backupDate(s.stopped_at):"-",
+  s.billing_enabled?"مفعّل":"غير مفعّل",
+  backupDate(s.created_at)
+ ]);
+
+ const subscriptionRows=data.subscriptions.map(s=>[
+  s.id,studentNumber(s.student_id),studentName(s.student_id),
+  s.amount,s.currency,s.start_date,s.end_date,s.created_at
+ ]);
+
+ const paymentRows=data.payments.map(p=>[
+  p.id,studentNumber(p.student_id),studentName(p.student_id),
+  p.subscription_id,p.amount,p.currency,
+  backupDate(p.payment_date),p.notes
+ ]);
+
+ const dueRows=data.monthly_dues.map(d=>[
+  d.id,studentNumber(d.student_id),studentName(d.student_id),
+  d.subscription_id,d.due_month,d.amount,d.paid_amount,
+  money(Number(d.amount)-Number(d.paid_amount)),d.currency,
+  backupDate(d.created_at)
+ ]);
+
+ const allocationRows=data.payment_allocations.map(a=>{
+  const payment=paymentMap.get(a.payment_id);
+  const due=dueMap.get(a.due_id);
+  return [
+   a.id,a.payment_id,a.due_id,
+   payment?studentName(payment.student_id):"غير معروف",
+   due?.due_month||"-",a.amount,backupDate(a.created_at)
+  ];
+ });
+
+ const balanceRows=data.student_balance_movements.map(b=>[
+  b.id,studentNumber(b.student_id),studentName(b.student_id),
+  b.payment_id,b.due_id,
+  b.movement_type==="credit"?"إضافة رصيد":"استخدام رصيد",
+  b.amount,b.currency,b.notes,backupDate(b.created_at)
+ ]);
+
+ const statusRows=data.student_status_history.map(h=>[
+  h.id,studentNumber(h.student_id),studentName(h.student_id),
+  h.status==="active"?"فعال":"متوقف",
+  backupDate(h.changed_at),h.notes
+ ]);
+
+ const adminRows=data.admin_users.map((a,i)=>[
+  i+1,"حساب مدير مسجل"
+ ]);
+
+ return `
+ <div class="pdf-report" dir="rtl" lang="ar">
+  <style>
+   .pdf-report{
+    width:100%;padding:24px;background:#fff;color:#17233b;
+    font-family:Arial,sans-serif;direction:rtl;text-align:right;
+    font-size:11px;line-height:1.6;
+   }
+   .pdf-header{
+    background:#142b50;color:white;text-align:center;
+    padding:22px 12px;margin-bottom:16px;
+   }
+   .pdf-header h1{font-size:23px;margin:0 0 8px}
+   .pdf-header p{margin:0;color:#e0eaf8}
+   .pdf-info{
+    background:#f0f5fb;padding:12px;margin-bottom:15px;
+   }
+   .pdf-info p{margin:4px 0}
+   .pdf-section{margin-top:18px}
+   .pdf-section h2{
+    color:#17365f;font-size:16px;
+    border-bottom:2px solid #1b477b;
+    padding-bottom:6px;margin-bottom:9px;
+   }
+   table{width:100%;border-collapse:collapse;table-layout:fixed}
+   th{
+    background:#1b477b;color:white;padding:7px;
+    border:1px solid #d5dce8;
+   }
+   td{
+    padding:6px;border:1px solid #d5dce8;
+    overflow-wrap:anywhere;word-break:break-word;
+   }
+   tr:nth-child(even){background:#f3f6fa}
+   thead{display:table-header-group}
+   tr{break-inside:avoid;page-break-inside:avoid}
+   .empty{text-align:center;color:#64748b;padding:12px}
+   .pdf-footer{
+    margin-top:22px;text-align:center;color:#64748b;
+    border-top:1px solid #ddd;padding-top:9px;font-size:10px;
+   }
+  </style>  <div class="pdf-header">
+   <h1>معهد العلا التعليمي</h1>
+   <p>تقرير النسخة الاحتياطية الشاملة</p>
+  </div>  <div class="pdf-info">
+   <p><strong>تاريخ إنشاء النسخة:</strong> ${escapeHTML(createdAt)}</p>
+   <p><strong>إجمالي السجلات:</strong> ${totalRows}</p>
+   <p><strong>عدد الطلاب:</strong> ${data.students.length} (يشمل الموقوفين)</p>
+   <p><strong>عدد الاشتراكات:</strong> ${data.subscriptions.length}</p>
+   <p><strong>عدد الدفعات:</strong> ${data.payments.length}</p>
+   <p><strong>عدد الأقساط:</strong> ${data.monthly_dues.length}</p>
+   <p><strong>عدد توزيعات الدفعات:</strong> ${data.payment_allocations.length}</p>
+   <p><strong>عدد حركات الأرصدة:</strong> ${data.student_balance_movements.length}</p>
+   <p><strong>عدد تغييرات الحالة:</strong> ${data.student_status_history.length}</p>
+  </div>${backupTable("ملخص الأقساط حسب العملة",
+["العملة","إجمالي الأقساط","المدفوع","المتبقي"],summaryRows)}
+
+${backupTable("1 - سجل الطلاب الكامل",
+["رقم الطالب","الاسم","الهاتف","ولي الأمر","الصف","ملاحظات","الحالة","تاريخ الإيقاف","الفوترة","تاريخ الإضافة"],studentRows)}
+
+${backupTable("2 - سجل الاشتراكات",
+["معرّف الاشتراك","رقم الطالب","اسم الطالب","القسط الشهري","العملة","البداية","النهاية","تاريخ الإنشاء"],subscriptionRows)}
+
+${backupTable("3 - سجل الدفعات",
+["معرّف الدفعة","رقم الطالب","اسم الطالب","الاشتراك","المبلغ","العملة","تاريخ الدفع","ملاحظات"],paymentRows)}
+
+${backupTable("4 - سجل الأقساط الشهرية",
+["معرّف القسط","رقم الطالب","اسم الطالب","الاشتراك","الشهر","قيمة القسط","المدفوع","المتبقي","العملة","تاريخ الإنشاء"],dueRows)}
+
+${backupTable("5 - سجل توزيع الدفعات",
+["معرّف التوزيع","الدفعة","القسط","اسم الطالب","شهر القسط","المبلغ الموزع","التاريخ"],allocationRows)}
+
+${backupTable("6 - حركات أرصدة الطلاب",
+["معرّف الحركة","رقم الطالب","اسم الطالب","الدفعة","القسط","نوع الحركة","المبلغ","العملة","ملاحظات","التاريخ"],balanceRows)}
+
+${backupTable("7 - سجل حالات الطلاب",
+["معرّف السجل","رقم الطالب","اسم الطالب","الحالة","تاريخ التغيير","ملاحظات"],statusRows)}
+
+${backupTable("8 - حسابات الإدارة",
+["الرقم","الوصف"],adminRows)}
+
+  <div class="pdf-footer">معهد العلا التعليمي - نسخة بيانات احتياطية</div>
+ </div>`;
+}/* إنشاء نسخة PDF والتحقق من عدم فراغها */
+async function downloadBackup(){
+const btn=document.getElementById("backupBtn");
+btn.disabled=true;
+btn.textContent="جاري تجهيز ملف PDF...";
+message("backupMsg","جاري جمع البيانات وتجهيز التقرير...");
+
+let reportElement=null;
+
+try{
+if(typeof html2pdf==="undefined"){
+throw new Error("تعذر تحميل مكتبة PDF. تحقق من اتصال الإنترنت.");
+}
+
+const {data:adminData,error:adminError}=await db.rpc("is_admin");
+if(adminError||adminData!==true){
+throw new Error("تعذر التحقق من صلاحية المدير.");
+}
+
+const tableNames=[
+"students",
+"subscriptions",
+"payments",
+"admin_users",
+"monthly_dues",
+"payment_allocations",
+"student_balance_movements",
+"student_status_history"
+];
+
+const backupData={};
+
+for(const tableName of tableNames){
+message("backupMsg","جاري قراءة جدول: "+tableName);
+backupData[tableName]=await fetchAllRows(tableName);
+}
+
+const totalRows=Object.values(backupData)
+.reduce((sum,rows)=>sum+rows.length,0);
+
+if(totalRows===0){
+throw new Error("لم يتم العثور على أي سجلات. لم يتم إنشاء ملف فارغ.");
+}
+
+const createdAt=new Date().toLocaleString("ar");
+const reportHTML=buildBackupReport(backupData,createdAt);
+
+reportElement=document.createElement("div");
+reportElement.id="pdfBackupReport";
+reportElement.dir="rtl";
+reportElement.lang="ar";
+
+/* يبقى التقرير ظاهراً أثناء التصوير حتى لا يلتقط html2canvas صفحة فارغة */
+reportElement.style.cssText=[
+"position:fixed",
+"top:0",
+"left:0",
+"width:100%",
+"height:100%",
+"overflow:auto",
+"background:#ffffff",
+"z-index:2147483647",
+"display:block",
+"visibility:visible",
+"opacity:1"
+].join(";");
+
+reportElement.innerHTML=`
+
+   <div style="background:#142b50;color:white;padding:12px;text-align:center;font-family:Arial">
+    جارٍ تجهيز النسخة الاحتياطية... يرجى الانتظار
+   </div>
+   <div id="pdfReportContent" style="max-width:1100px;margin:auto;background:white"></div>`;document.body.appendChild(reportElement);
+
+const contentBox=reportElement.querySelector("#pdfReportContent");
+contentBox.innerHTML=reportHTML;
+
+await new Promise(resolve=>requestAnimationFrame(()=>{
+requestAnimationFrame(resolve);
+}));
+
+if(!contentBox.querySelector(".pdf-report")||
+contentBox.innerText.trim().length<100){
+throw new Error("محتوى التقرير غير مكتمل.");
+}
+
+const fileName=
+"Al-Oula-Backup-"+
+new Date().toISOString().replace(/[:.]/g,"-")+".pdf";
+
+message("backupMsg","تم جمع "+totalRows+" سجلات. جاري تحويل التقرير إلى PDF...");
+
+const options={
+margin:[8,7,8,7],
+filename:fileName,
+image:{type:"jpeg",quality:0.98},
+html2canvas:{
+scale:2,
+useCORS:true,
+backgroundColor:"#ffffff",
+logging:false,
+scrollX:0,
+scrollY:0,
+windowWidth:1100
+},
+jsPDF:{
+unit:"mm",
+format:"a4",
+orientation:"landscape"
+},
+pagebreak:{
+mode:["css","legacy"],
+avoid:["tr"]
+}
+};
+
+/* نلتقط التقرير أولاً ثم نفحص الصورة قبل إنشاء الملف */
+const worker=html2pdf().set(options).from(
+contentBox.querySelector(".pdf-report")
+).toCanvas();
+
+const canvas=await worker.get("canvas");
+
+if(!canvas||canvas.width<100||canvas.height<100){
+throw new Error("فشل تصوير التقرير إلى صورة صالحة.");
+}
+
+const ctx=canvas.getContext("2d");
+if(!ctx) throw new Error("تعذر فحص صورة التقرير.");
+
+const sample=ctx.getImageData(
+0,0,
+Math.min(canvas.width,300),
+Math.min(canvas.height,300)
+).data;
+
+let hasVisibleContent=false;
+for(let i=0;i<sample.length;i+=40){
+const r=sample[i],g=sample[i+1],b=sample[i+2];
+if(r<235||g<235||b<235){
+hasVisibleContent=true;
+break;
+}
+}
+
+if(!hasVisibleContent){
+throw new Error("صورة التقرير فارغة. أوقفنا التنزيل لحماية النسخة.");
+}
+
+/* إنشاء PDF من الصورة التي اجتازت الفحص */
+const pdfWorker=html2pdf().set(options).from(
+contentBox.querySelector(".pdf-report")
+).toPdf();
+
+await pdfWorker.save();
+
+message(
+"backupMsg",
+"تم إنشاء ملف PDF. عدد السجلات: "+totalRows+
+". يرجى فتح الملف والتأكد من ظهور الصفحات.",
+true
+);
+
+}catch(error){
+console.error("PDF backup error:",error);
+message("backupMsg","لم تكتمل النسخة الاحتياطية: "+error.message);
+}finally{
+if(reportElement&&reportElement.parentNode){
+reportElement.parentNode.removeChild(reportElement);
+}
+btn.disabled=false;
+btn.textContent="تنزيل نسخة احتياطية PDF";
+}
 }
 
 async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const btn=document.getElementById("loginBtn");
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const btn=document.getElementById("loginBtn");
 
- if(!email||!password){
-  message("loginMsg","أدخل البريد الإلكتروني وكلمة المرور.");
-  return;
- }
+if(!email||!password){
+message("loginMsg","أدخل البريد الإلكتروني وكلمة المرور.");
+return;
+}
 
- btn.disabled=true;
- message("loginMsg","جاري تسجيل الدخول...");
- const {error}=await db.auth.signInWithPassword({email,password});
- btn.disabled=false;
+btn.disabled=true;
+message("loginMsg","جاري تسجيل الدخول...");
+const {error}=await db.auth.signInWithPassword({email,password});
+btn.disabled=false;
 
- if(error){
-  message("loginMsg",error.message);
-  return;
- }
- await checkAdmin();
+if(error){
+message("loginMsg",error.message);
+return;
+}
+await checkAdmin();
 }
 
 async function checkAdmin(){
- const {data,error}=await db.rpc("is_admin");
+const {data,error}=await db.rpc("is_admin");
 
- if(error||data!==true){
-  await db.auth.signOut();
-  document.getElementById("app").classList.add("hidden");
-  document.getElementById("login").classList.remove("hidden");
-  message("loginMsg","هذا الحساب غير مخوّل للإدارة.");
-  return;
- }
+if(error||data!==true){
+await db.auth.signOut();
+document.getElementById("app").classList.add("hidden");
+document.getElementById("login").classList.remove("hidden");
+message("loginMsg","هذا الحساب غير مخوّل للإدارة.");
+return;
+}
 
- document.getElementById("login").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
- await refreshAll();
+document.getElementById("login").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+await refreshAll();
 }
 
 async function logout(){
- await db.auth.signOut();
- location.reload();
+await db.auth.signOut();
+location.reload();
 }
 
 function showPage(page){
- document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));
- document.getElementById(page).classList.remove("hidden");
- if(page==="dues") loadMonthlyDues();
+document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));
+document.getElementById(page).classList.remove("hidden");
+if(page==="dues") loadMonthlyDues();
 }
 
 async function refreshAll(){
- await loadStudents();
- await loadSubscriptions();
- await loadPayments();
- await loadMonthlyDues();
- updateStats();
+await loadStudents();
+await loadSubscriptions();
+await loadPayments();
+await loadMonthlyDues();
+updateStats();
 }
 
 async function loadStudents(){
- const {data,error}=await db.from("students")
- .select("*").order("student_number",{ascending:true});
+const {data,error}=await db.from("students")
+.select("*").order("student_number",{ascending:true});
 
- if(error){
-  message("studentMsg",error.message);
-  return;
- }
+if(error){
+message("studentMsg",error.message);
+return;
+}
 
- students=data||[];
- showStudents(students);
- fillStudentOptions();
- updateStats();
+students=data||[];
+showStudents(students);
+fillStudentOptions();
+updateStats();
 }
 
 function showStudents(list){
- const box=document.getElementById("studentsList");
- if(!list.length){
-  box.textContent="لا يوجد طلاب حالياً.";
-  return;
- }
+const box=document.getElementById("studentsList");
+if(!list.length){
+box.textContent="لا يوجد طلاب حالياً.";
+return;
+}
 
- box.innerHTML=list.map(s=>{
-  const active=s.is_active!==false;
-  return `
+box.innerHTML=list.map(s=>{
+const active=s.is_active!==false;
+return `
+
   <div class="student">
    <strong>رقم الطالب: ${escapeHTML(s.student_number)}</strong>
    <p>الاسم: ${escapeHTML(s.full_name)}</p>
@@ -569,120 +665,117 @@ function showStudents(list){
    }
   </div>`;
  }).join("");
+}async function stopStudent(studentId){
+const student=students.find(s=>s.id===studentId);
+if(!student||student.is_active===false){
+alert("الطالب غير موجود أو متوقف مسبقاً.");
+return;
 }
 
-async function stopStudent(studentId){
- const student=students.find(s=>s.id===studentId);
- if(!student||student.is_active===false){
-  alert("الطالب غير موجود أو متوقف مسبقاً.");
-  return;
- }
+const confirmed=confirm(
+"هل تريد إيقاف الطالب "+student.full_name+"؟\n\n"+
+"ستتوقف أقساطه المستقبلية، وستبقى الأقساط والديون السابقة محفوظة."
+);
+if(!confirmed) return;
 
- const confirmed=confirm(
-  "هل تريد إيقاف الطالب "+student.full_name+"؟\n\n"+
-  "ستتوقف أقساطه المستقبلية، وستبقى الأقساط والديون السابقة محفوظة."
- );
- if(!confirmed) return;
+const {data,error}=await db.rpc("stop_student",{
+p_student_id:studentId,
+p_notes:"إيقاف من لوحة الإدارة"
+});
 
- const {data,error}=await db.rpc("stop_student",{
-  p_student_id:studentId,
-  p_notes:"إيقاف من لوحة الإدارة"
- });
+if(error){
+alert("تعذر إيقاف الطالب:\n"+error.message);
+return;
+}
+if(!data||data.success!==true){
+alert("لم يتم تأكيد نجاح عملية الإيقاف.");
+return;
+}
 
- if(error){
-  alert("تعذر إيقاف الطالب:\n"+error.message);
-  return;
- }
- if(!data||data.success!==true){
-  alert("لم يتم تأكيد نجاح عملية الإيقاف.");
-  return;
- }
-
- alert("تم إيقاف الطالب بنجاح.");
- await loadStudents();
- await loadMonthlyDues();
- updateStats();
+alert("تم إيقاف الطالب بنجاح.");
+await loadStudents();
+await loadMonthlyDues();
+updateStats();
 }
 
 function searchStudents(){
- const q=document.getElementById("studentSearch").value.trim().toLowerCase();
- showStudents(students.filter(s=>
-  String(s.full_name||"").toLowerCase().includes(q)||
-  String(s.student_number||"").includes(q)
- ));
+const q=document.getElementById("studentSearch").value.trim().toLowerCase();
+showStudents(students.filter(s=>
+String(s.full_name||"").toLowerCase().includes(q)||
+String(s.student_number||"").includes(q)
+));
 }
 
 async function addStudent(){
- const full_name=document.getElementById("studentName").value.trim();
- if(!full_name){
-  message("studentMsg","يرجى إدخال اسم الطالب.");
-  return;
- }
+const full_name=document.getElementById("studentName").value.trim();
+if(!full_name){
+message("studentMsg","يرجى إدخال اسم الطالب.");
+return;
+}
 
- const {error}=await db.from("students").insert({
-  full_name,
-  phone:document.getElementById("studentPhone").value.trim(),
-  guardian_name:document.getElementById("guardianName").value.trim(),
-  class_name:document.getElementById("className").value.trim(),
-  notes:document.getElementById("studentNotes").value.trim()
- });
+const {error}=await db.from("students").insert({
+full_name,
+phone:document.getElementById("studentPhone").value.trim(),
+guardian_name:document.getElementById("guardianName").value.trim(),
+class_name:document.getElementById("className").value.trim(),
+notes:document.getElementById("studentNotes").value.trim()
+});
 
- if(error){
-  message("studentMsg",error.message);
-  return;
- }
+if(error){
+message("studentMsg",error.message);
+return;
+}
 
- message("studentMsg","تمت إضافة الطالب بنجاح.",true);
- ["studentName","studentPhone","guardianName","className","studentNotes"]
- .forEach(id=>document.getElementById(id).value="");
+message("studentMsg","تمت إضافة الطالب بنجاح.",true);
+["studentName","studentPhone","guardianName","className","studentNotes"]
+.forEach(id=>document.getElementById(id).value="");
 
- await loadStudents();
- updateStats();
+await loadStudents();
+updateStats();
 }
 
 function fillStudentOptions(){
- const activeStudents=students.filter(s=>s.is_active!==false);
- const subscriptionOptions=activeStudents.map(s=>`
+const activeStudents=students.filter(s=>s.is_active!==false);
+const subscriptionOptions=activeStudents.map(s=>`
+
  <option value="${escapeHTML(s.id)}">
  ${escapeHTML(s.student_number)} - ${escapeHTML(s.full_name)}
- </option>`).join("");
+ </option>`).join("");const paymentOptions=students.map(s=>`
 
- const paymentOptions=students.map(s=>`
  <option value="${escapeHTML(s.id)}">
  ${escapeHTML(s.student_number)} - ${escapeHTML(s.full_name)}
  ${s.is_active===false?" (متوقف)":""}
- </option>`).join("");
-
- document.getElementById("subStudent").innerHTML=
- '<option value="">اختر الطالب الفعال</option>'+subscriptionOptions;
- document.getElementById("payStudent").innerHTML=
- '<option value="">اختر الطالب</option>'+paymentOptions;
+ </option>`).join("");document.getElementById("subStudent").innerHTML=
+'<option value="">اختر الطالب الفعال</option>'+subscriptionOptions;
+document.getElementById("payStudent").innerHTML=
+'<option value="">اختر الطالب</option>'+paymentOptions;
 }
 
 async function loadSubscriptions(){
- const {data,error}=await db.from("subscriptions")
- .select("*").order("created_at",{ascending:false});
+const {data,error}=await db.from("subscriptions")
+.select("*").order("created_at",{ascending:false});
 
- if(error){
-  message("subMsg",error.message);
-  return;
- }
+if(error){
+message("subMsg",error.message);
+return;
+}
 
- subscriptions=data||[];
- showSubscriptions();
- updateStats();
+subscriptions=data||[];
+showSubscriptions();
+updateStats();
 }
 
 function showSubscriptions(){
- const box=document.getElementById("subscriptionsList");
- if(!subscriptions.length){
-  box.textContent="لا توجد اشتراكات.";
-  return;
- }
+const box=document.getElementById("subscriptionsList");
+if(!subscriptions.length){
+box.textContent="لا توجد اشتراكات.";
+return;
+}
 
- box.innerHTML=subscriptions.map(s=>{
-  const student=students.find(x=>x.id===s.student_id);
-  return `
+box.innerHTML=subscriptions.map(s=>{
+const student=students.find(x=>x.id===s.student_id);
+return `
+
   <div class="record">
    <strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
    <p>القسط الشهري: ${escapeHTML(s.amount)} ${escapeHTML(s.currency)}</p>
@@ -691,73 +784,72 @@ function showSubscriptions(){
    <p>الحالة: ${student?.is_active===false?"الطالب متوقف":"فعال"}</p>
   </div>`;
  }).join("");
+}async function addSubscription(){
+const student_id=document.getElementById("subStudent").value;
+const amount=Number(document.getElementById("subAmount").value);
+const start_date=document.getElementById("subStart").value;
+
+if(!student_id||!Number.isFinite(amount)||amount<=0){
+message("subMsg","اختر طالباً فعالاً وأدخل قيمة صحيحة.");
+return;
+}
+if(!start_date){
+message("subMsg","يرجى تحديد تاريخ بداية الاشتراك.");
+return;
 }
 
-async function addSubscription(){
- const student_id=document.getElementById("subStudent").value;
- const amount=Number(document.getElementById("subAmount").value);
- const start_date=document.getElementById("subStart").value;
+const selectedStudent=students.find(s=>s.id===student_id);
+if(!selectedStudent||selectedStudent.is_active===false){
+message("subMsg","لا يمكن إنشاء اشتراك لطالب متوقف.");
+return;
+}
 
- if(!student_id||!Number.isFinite(amount)||amount<=0){
-  message("subMsg","اختر طالباً فعالاً وأدخل قيمة صحيحة.");
-  return;
- }
- if(!start_date){
-  message("subMsg","يرجى تحديد تاريخ بداية الاشتراك.");
-  return;
- }
+const {error}=await db.from("subscriptions").insert({
+student_id,
+amount,
+currency:document.getElementById("subCurrency").value,
+start_date,
+end_date:document.getElementById("subEnd").value||null
+});
 
- const selectedStudent=students.find(s=>s.id===student_id);
- if(!selectedStudent||selectedStudent.is_active===false){
-  message("subMsg","لا يمكن إنشاء اشتراك لطالب متوقف.");
-  return;
- }
+if(error){
+message("subMsg",error.message);
+return;
+}
 
- const {error}=await db.from("subscriptions").insert({
-  student_id,
-  amount,
-  currency:document.getElementById("subCurrency").value,
-  start_date,
-  end_date:document.getElementById("subEnd").value||null
- });
-
- if(error){
-  message("subMsg",error.message);
-  return;
- }
-
- message("subMsg","تم حفظ الاشتراك بنجاح.",true);
- ["subAmount","subStart","subEnd"].forEach(id=>{
-  document.getElementById(id).value="";
- });
- await loadSubscriptions();
- updateStats();
+message("subMsg","تم حفظ الاشتراك بنجاح.",true);
+["subAmount","subStart","subEnd"].forEach(id=>{
+document.getElementById(id).value="";
+});
+await loadSubscriptions();
+updateStats();
 }
 
 async function loadPayments(){
- const {data,error}=await db.from("payments")
- .select("*").order("payment_date",{ascending:false});
+const {data,error}=await db.from("payments")
+.select("*").order("payment_date",{ascending:false});
 
- if(error){
-  message("payMsg",error.message);
-  return;
- }
+if(error){
+message("payMsg",error.message);
+return;
+}
 
- payments=data||[];
- showPayments();
- updateStats();
+payments=data||[];
+showPayments();
+updateStats();
 }
 
 function showPayments(){
- const box=document.getElementById("paymentsList");
- if(!payments.length){
-  box.textContent="لا توجد دفعات.";
-  return;
- }
+const box=document.getElementById("paymentsList");
+if(!payments.length){
+box.textContent="لا توجد دفعات.";
+return;
+}
 
- box.innerHTML=payments.map(p=>{
-  const student=students.find(s=>s.id===p.student_id);
-  return `
+box.innerHTML=payments.map(p=>{
+const student=students.find(s=>s.id===p.student_id);
+return `
+
   <div class="record">
    <strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
    <p>المبلغ: ${escapeHTML(p.amount)} ${escapeHTML(p.currency)}</p>
@@ -765,154 +857,152 @@ function showPayments(){
    <p>ملاحظات: ${escapeHTML(p.notes||"-")}</p>
   </div>`;
  }).join("");
+}async function addPayment(){
+const student_id=document.getElementById("payStudent").value;
+const amount=Number(document.getElementById("payAmount").value);
+const currency=document.getElementById("payCurrency").value;
+const notes=document.getElementById("payNotes").value.trim();
+const btn=document.getElementById("savePaymentBtn");
+
+if(!student_id||!Number.isFinite(amount)||amount<=0){
+message("payMsg","اختر طالباً وأدخل مبلغاً صحيحاً.");
+return;
 }
 
-async function addPayment(){
- const student_id=document.getElementById("payStudent").value;
- const amount=Number(document.getElementById("payAmount").value);
- const currency=document.getElementById("payCurrency").value;
- const notes=document.getElementById("payNotes").value.trim();
- const btn=document.getElementById("savePaymentBtn");
+btn.disabled=true;
+btn.textContent="جاري تسجيل الدفعة...";
+message("payMsg","جاري تسجيل الدفعة وتوزيعها على الأقساط...");
 
- if(!student_id||!Number.isFinite(amount)||amount<=0){
-  message("payMsg","اختر طالباً وأدخل مبلغاً صحيحاً.");
-  return;
- }
+try{
+const {data,error}=await db.rpc("register_student_payment",{
+p_student_id:student_id,
+p_amount:amount,
+p_currency:currency,
+p_notes:notes||null
+});
 
- btn.disabled=true;
- btn.textContent="جاري تسجيل الدفعة...";
- message("payMsg","جاري تسجيل الدفعة وتوزيعها على الأقساط...");
+if(error){
+message("payMsg","تعذر تسجيل الدفعة: "+error.message);
+return;
+}
 
- try{
-  const {data,error}=await db.rpc("register_student_payment",{
-   p_student_id:student_id,
-   p_amount:amount,
-   p_currency:currency,
-   p_notes:notes||null
-  });
+message("payMsg",
+"تم تسجيل الدفعة بنجاح. الموزع على الأقساط: "+
+money(data.allocated_amount)+" "+currency+
+" — الرصيد الزائد: "+money(data.surplus_amount)+" "+currency,
+true
+);
 
-  if(error){
-   message("payMsg","تعذر تسجيل الدفعة: "+error.message);
-   return;
-  }
+document.getElementById("payAmount").value="";
+document.getElementById("payNotes").value="";
+await loadPayments();
+await loadMonthlyDues();
+updateStats();
 
-  message("payMsg",
-   "تم تسجيل الدفعة بنجاح. الموزع على الأقساط: "+
-   money(data.allocated_amount)+" "+currency+
-   " — الرصيد الزائد: "+money(data.surplus_amount)+" "+currency,
-   true
-  );
-
-  document.getElementById("payAmount").value="";
-  document.getElementById("payNotes").value="";
-  await loadPayments();
-  await loadMonthlyDues();
-  updateStats();
-
- }catch(error){
-  message("payMsg","حدث خطأ أثناء تسجيل الدفعة: "+error.message);
- }finally{
-  btn.disabled=false;
-  btn.textContent="حفظ الدفعة وتوزيعها";
- }
+}catch(error){
+message("payMsg","حدث خطأ أثناء تسجيل الدفعة: "+error.message);
+}finally{
+btn.disabled=false;
+btn.textContent="حفظ الدفعة وتوزيعها";
+}
 }
 
 async function generateMonthlyDues(){
- const btn=document.querySelector('#dues button[onclick="generateMonthlyDues()"]');
- btn.disabled=true;
- btn.textContent="جاري توليد الأقساط...";
- message("duesMsg","جاري تنفيذ العملية...");
+const btn=document.querySelector('#dues button[onclick="generateMonthlyDues()"]');
+btn.disabled=true;
+btn.textContent="جاري توليد الأقساط...";
+message("duesMsg","جاري تنفيذ العملية...");
 
- try{
-  const {data,error}=await db.rpc("generate_monthly_dues");
-  if(error){
-   message("duesMsg","تعذر توليد الأقساط: "+error.message);
-   return;
-  }
+try{
+const {data,error}=await db.rpc("generate_monthly_dues");
+if(error){
+message("duesMsg","تعذر توليد الأقساط: "+error.message);
+return;
+}
 
-  message("duesMsg","تمت العملية بنجاح. عدد الأقساط الجديدة: "+data,true);
-  await loadMonthlyDues();
-  updateStats();
+message("duesMsg","تمت العملية بنجاح. عدد الأقساط الجديدة: "+data,true);
+await loadMonthlyDues();
+updateStats();
 
- }catch(error){
-  message("duesMsg","حدث خطأ: "+error.message);
- }finally{
-  btn.disabled=false;
-  btn.textContent="توليد الأقساط الشهرية";
- }
+}catch(error){
+message("duesMsg","حدث خطأ: "+error.message);
+}finally{
+btn.disabled=false;
+btn.textContent="توليد الأقساط الشهرية";
+}
 }
 
 async function loadMonthlyDues(){
- const box=document.getElementById("monthlyDuesList");
- box.textContent="جاري تحميل الأقساط...";
+const box=document.getElementById("monthlyDuesList");
+box.textContent="جاري تحميل الأقساط...";
 
- const {data,error}=await db.from("monthly_dues")
- .select("*").order("due_month",{ascending:false});
+const {data,error}=await db.from("monthly_dues")
+.select("*").order("due_month",{ascending:false});
 
- if(error){
-  box.textContent="تعذر تحميل الأقساط: "+error.message;
-  return;
- }
+if(error){
+box.textContent="تعذر تحميل الأقساط: "+error.message;
+return;
+}
 
- monthlyDues=data||[];
- showMonthlyDues();
- updateStats();
+monthlyDues=data||[];
+showMonthlyDues();
+updateStats();
 }
 
 function showMonthlyDues(){
- const box=document.getElementById("monthlyDuesList");
- const currencyBox=document.getElementById("duesCurrencyTotals");
+const box=document.getElementById("monthlyDuesList");
+const currencyBox=document.getElementById("duesCurrencyTotals");
 
- if(!monthlyDues.length){
-  box.textContent="لا توجد أقساط مولّدة حتى الآن.";
-  document.getElementById("duesTotal").textContent="0";
-  document.getElementById("duesPaid").textContent="0";
-  document.getElementById("duesRemaining").textContent="0";
-  currencyBox.innerHTML="";
-  return;
- }
+if(!monthlyDues.length){
+box.textContent="لا توجد أقساط مولّدة حتى الآن.";
+document.getElementById("duesTotal").textContent="0";
+document.getElementById("duesPaid").textContent="0";
+document.getElementById("duesRemaining").textContent="0";
+currencyBox.innerHTML="";
+return;
+}
 
- const totals={};
- monthlyDues.forEach(d=>{
-  if(!totals[d.currency]){
-   totals[d.currency]={total:0,paid:0,remaining:0};
-  }
-  const amount=Number(d.amount);
-  const paid=Number(d.paid_amount);
-  totals[d.currency].total+=amount;
-  totals[d.currency].paid+=paid;
-  totals[d.currency].remaining+=amount-paid;
- });
+const totals={};
+monthlyDues.forEach(d=>{
+if(!totals[d.currency]){
+totals[d.currency]={total:0,paid:0,remaining:0};
+}
+const amount=Number(d.amount);
+const paid=Number(d.paid_amount);
+totals[d.currency].total+=amount;
+totals[d.currency].paid+=paid;
+totals[d.currency].remaining+=amount-paid;
+});
 
- document.getElementById("duesTotal").textContent=monthlyDues.length;
- document.getElementById("duesPaid").textContent=Object.keys(totals).length+" عملات";
- document.getElementById("duesRemaining").textContent=Object.keys(totals).length+" عملات";
+document.getElementById("duesTotal").textContent=monthlyDues.length;
+document.getElementById("duesPaid").textContent=Object.keys(totals).length+" عملات";
+document.getElementById("duesRemaining").textContent=Object.keys(totals).length+" عملات";
 
- currencyBox.innerHTML=Object.entries(totals).map(([currency,t])=>`
+currencyBox.innerHTML=Object.entries(totals).map(([currency,t])=>`
+
  <div class="currency-box">
   <h3>${escapeHTML(currency)}</h3>
   <p>إجمالي الأقساط: <strong>${money(t.total)}</strong></p>
   <p>المدفوع: <strong>${money(t.paid)}</strong></p>
   <p>المتبقي: <strong>${money(t.remaining)}</strong></p>
- </div>`).join("");
+ </div>`).join("");box.innerHTML=monthlyDues.map(d=>{
+const student=students.find(s=>s.id===d.student_id);
+const amount=Number(d.amount);
+const paid=Number(d.paid_amount);
+const remaining=amount-paid;
+let status="غير مدفوع";
+let badge="unpaid";
 
- box.innerHTML=monthlyDues.map(d=>{
-  const student=students.find(s=>s.id===d.student_id);
-  const amount=Number(d.amount);
-  const paid=Number(d.paid_amount);
-  const remaining=amount-paid;
-  let status="غير مدفوع";
-  let badge="unpaid";
+if(remaining<=0){
+status="مدفوع";
+badge="paid";
+}else if(paid>0){
+status="مدفوع جزئياً";
+badge="partial";
+}
 
-  if(remaining<=0){
-   status="مدفوع";
-   badge="paid";
-  }else if(paid>0){
-   status="مدفوع جزئياً";
-   badge="partial";
-  }
+return `
 
-  return `
   <div class="record">
    <strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
    <p>الشهر: ${escapeHTML(d.due_month)}</p>
@@ -922,34 +1012,32 @@ function showMonthlyDues(){
    <span class="badge ${badge}">${status}</span>
   </div>`;
  }).join("");
-}
+}function updateStats(){
+document.getElementById("studentCount").textContent=students.length;
+document.getElementById("subscriptionCount").textContent=subscriptions.length;
+document.getElementById("paymentCount").textContent=payments.length;
+document.getElementById("dueCount").textContent=monthlyDues.length;
 
-function updateStats(){
- document.getElementById("studentCount").textContent=students.length;
- document.getElementById("subscriptionCount").textContent=subscriptions.length;
- document.getElementById("paymentCount").textContent=payments.length;
- document.getElementById("dueCount").textContent=monthlyDues.length;
+document.getElementById("reportStudents").textContent=students.length;
+document.getElementById("reportSubs").textContent=subscriptions.length;
+document.getElementById("reportPays").textContent=payments.length;
 
- document.getElementById("reportStudents").textContent=students.length;
- document.getElementById("reportSubs").textContent=subscriptions.length;
- document.getElementById("reportPays").textContent=payments.length;
+const totals={};
+payments.forEach(p=>{
+totals[p.currency]=(totals[p.currency]||0)+Number(p.amount);
+});
 
- const totals={};
- payments.forEach(p=>{
-  totals[p.currency]=(totals[p.currency]||0)+Number(p.amount);
- });
+const box=document.getElementById("currencyReports");
+box.innerHTML=Object.entries(totals).map(([currency,total])=>`
 
- const box=document.getElementById("currencyReports");
- box.innerHTML=Object.entries(totals).map(([currency,total])=>`
  <div class="record">
   إجمالي الدفعات بعملة ${escapeHTML(currency)}:
   <strong>${money(total)}</strong>
  </div>`).join("")||"لا توجد دفعات مسجلة.";
-}
-
-db.auth.getSession().then(async({data})=>{
- if(data.session) await checkAdmin();
+}db.auth.getSession().then(async({data})=>{
+if(data.session) await checkAdmin();
 });
 </script>
+
 </body>
-</html>
+ </html>
