@@ -4,70 +4,42 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>معهد العلا التعليمي</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#f2f5fa;color:#17233b;
- font-family:Arial,sans-serif
-}
-header{
- background:#142b50;color:white;text-align:center;
- padding:25px 12px
-}
+body{margin:0;background:#f2f5fa;color:#17233b;font-family:Arial,sans-serif}
+header{background:#142b50;color:white;text-align:center;padding:25px 12px}
 header h1{margin:0 0 8px}
 header p{margin:0;color:#d5e2f5}
 .container{max-width:1100px;margin:20px auto;padding:12px}
-.card{
- background:white;padding:20px;border-radius:14px;
- margin-bottom:18px;box-shadow:0 3px 14px #0000000b
-}
+.card{background:white;padding:20px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 14px #0000000b}
 h2{color:#17365f;margin-top:0}
-input,select,button{
- width:100%;padding:12px;margin:6px 0;
- border:1px solid #d5dce8;border-radius:8px;
- font-size:15px
-}
-button{
- background:#1b477b;color:white;border:0;
- cursor:pointer;font-weight:bold
-}
+input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #d5dce8;border-radius:8px;font-size:15px}
+button{background:#1b477b;color:white;border:0;cursor:pointer;font-weight:bold}
 button:hover{background:#12345d}
 button.secondary{background:#64748b}
 button.danger{background:#b42318}
 .hidden{display:none!important}
-.grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
- gap:12px
-}
-.stat{
- background:#eaf1fb;padding:18px;border-radius:12px;
- text-align:center
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat{background:#eaf1fb;padding:18px;border-radius:12px;text-align:center}
 .stat strong{font-size:25px;display:block;color:#174477}
-.nav{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:8px;margin-bottom:15px
-}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px}
 .nav button{padding:13px 5px}
-.student,.record{
- border:1px solid #e0e6ef;padding:14px;
- border-radius:10px;margin:10px 0;background:#fbfcff
-}
+.student,.record{border:1px solid #e0e6ef;padding:14px;border-radius:10px;margin:10px 0;background:#fbfcff}
 .student strong{color:#174477}
 .message{padding:9px;color:#b42318}
 .success{color:#15803d}
 small{color:#64748b}
-@media(max-width:500px){
- .nav{grid-template-columns:repeat(2,1fr)}
-}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:13px;background:#eaf1fb;color:#174477}
+.badge.paid{background:#dcfce7;color:#166534}
+.badge.partial{background:#fef3c7;color:#92400e}
+.badge.unpaid{background:#fee2e2;color:#991b1b}
+@media(max-width:500px){.nav{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 
 <body>
-
 <header>
 <h1>معهد العلا التعليمي</h1>
 <p>نحو مستقبل تعليمي أفضل</p>
@@ -91,57 +63,40 @@ small{color:#64748b}
 </div>
 
 <div class="grid">
- <div class="stat">
-  <strong id="studentCount">0</strong>
-  الطلاب
- </div>
- <div class="stat">
-  <strong id="subscriptionCount">0</strong>
-  الاشتراكات
- </div>
- <div class="stat">
-  <strong id="paymentCount">0</strong>
-  الدفعات
- </div>
+<div class="stat"><strong id="studentCount">0</strong>الطلاب</div>
+<div class="stat"><strong id="subscriptionCount">0</strong>الاشتراكات</div>
+<div class="stat"><strong id="paymentCount">0</strong>الدفعات</div>
+<div class="stat"><strong id="dueCount">0</strong>الأقساط</div>
 </div>
 
 <div class="nav">
 <button onclick="showPage('students')">الطلاب</button>
 <button onclick="showPage('subscriptions')">الاشتراكات</button>
 <button onclick="showPage('payments')">الدفعات</button>
+<button onclick="showPage('dues')">الأقساط الشهرية</button>
 <button onclick="showPage('reports')">التقارير</button>
 </div>
 
 <section id="students" class="page card">
 <h2>إدارة الطلاب</h2>
-
 <h3>إضافة طالب جديد</h3>
 <input id="studentName" placeholder="اسم الطالب الكامل">
 <input id="studentPhone" placeholder="رقم الهاتف">
 <input id="guardianName" placeholder="اسم ولي الأمر">
 <input id="className" placeholder="الصف أو الشعبة">
 <input id="studentNotes" placeholder="ملاحظات">
-
 <button onclick="addStudent()">حفظ الطالب</button>
 <div id="studentMsg" class="message"></div>
-
 <hr>
-
 <h3>قائمة الطلاب</h3>
-<input id="studentSearch" placeholder="ابحث بالاسم أو رقم الطالب"
- oninput="searchStudents()">
-
+<input id="studentSearch" placeholder="ابحث بالاسم أو رقم الطالب" oninput="searchStudents()">
 <div id="studentsList">جاري التحميل...</div>
 </section>
 
 <section id="subscriptions" class="page card hidden">
 <h2>إدارة الاشتراكات</h2>
-
 <select id="subStudent"></select>
-
-<input id="subAmount" type="number" min="0" step="0.01"
- placeholder="قيمة الاشتراك">
-
+<input id="subAmount" type="number" min="0" step="0.01" placeholder="القسط الشهري">
 <select id="subCurrency">
 <option value="SYP">ليرة سورية SYP</option>
 <option value="USD">دولار USD</option>
@@ -150,16 +105,12 @@ small{color:#64748b}
 <option value="SAR">ريال سعودي SAR</option>
 <option value="JOD">دينار أردني JOD</option>
 </select>
-
 <label>تاريخ بداية الاشتراك</label>
 <input id="subStart" type="date">
-
-<label>تاريخ نهاية الاشتراك</label>
+<label>تاريخ نهاية الاشتراك (اختياري)</label>
 <input id="subEnd" type="date">
-
 <button onclick="addSubscription()">حفظ الاشتراك</button>
 <div id="subMsg" class="message"></div>
-
 <hr>
 <h3>سجل الاشتراكات</h3>
 <div id="subscriptionsList"></div>
@@ -167,13 +118,9 @@ small{color:#64748b}
 
 <section id="payments" class="page card hidden">
 <h2>تسجيل دفعة مالية</h2>
-
 <select id="payStudent"></select>
 <select id="paySubscription"></select>
-
-<input id="payAmount" type="number" min="0" step="0.01"
- placeholder="قيمة الدفعة">
-
+<input id="payAmount" type="number" min="0" step="0.01" placeholder="قيمة الدفعة">
 <select id="payCurrency">
 <option value="SYP">ليرة سورية SYP</option>
 <option value="USD">دولار USD</option>
@@ -182,15 +129,36 @@ small{color:#64748b}
 <option value="SAR">ريال سعودي SAR</option>
 <option value="JOD">دينار أردني JOD</option>
 </select>
-
 <input id="payNotes" placeholder="ملاحظات">
-
 <button onclick="addPayment()">حفظ الدفعة</button>
 <div id="payMsg" class="message"></div>
-
 <hr>
 <h3>سجل الدفعات</h3>
 <div id="paymentsList"></div>
+</section>
+
+<section id="dues" class="page card hidden">
+<h2>الأقساط الشهرية</h2>
+<p>تُنشأ الأقساط من تاريخ بداية الاشتراك، مع منع تكرار قسط الشهر نفسه.</p>
+<button onclick="generateMonthlyDues()">توليد الأقساط الشهرية</button>
+<button class="secondary" onclick="loadMonthlyDues()">تحديث قائمة الأقساط</button>
+<div id="duesMsg" class="message"></div>
+<hr>
+<div class="grid">
+<div class="stat">
+<strong id="duesTotal">0</strong>
+إجمالي الأقساط
+</div>
+<div class="stat">
+<strong id="duesPaid">0</strong>
+إجمالي المدفوع
+</div>
+<div class="stat">
+<strong id="duesRemaining">0</strong>
+إجمالي المتبقي
+</div>
+</div>
+<div id="monthlyDuesList">جاري التحميل...</div>
 </section>
 
 <section id="reports" class="page card hidden">
@@ -206,27 +174,19 @@ small{color:#64748b}
 </div>
 
 <script>
+const SUPABASE_URL="https://iwcckeeqkdzhbcrjaati.supabase.co";
+const SUPABASE_KEY="sb_publishable_alGYs3zGvicQNzqLx5KVjA_GrBo6SHU";
 
-// إعداد الاتصال بقاعدة البيانات
-const SUPABASE_URL =
-"https://iwcckeeqkdzhbcrjaati.supabase.co";
-
-const SUPABASE_KEY =
-"sb_publishable_alGYs3zGvicQNzqLx5KVjA_GrBo6SHU";
-
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let students=[];
 let subscriptions=[];
 let payments=[];
+let monthlyDues=[];
 
 function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
 
@@ -240,16 +200,14 @@ async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
 
- if(!email || !password){
+ if(!email||!password){
   message("loginMsg","أدخل البريد الإلكتروني وكلمة المرور.");
   return;
  }
 
  message("loginMsg","جاري تسجيل الدخول...");
 
- const {error}=await db.auth.signInWithPassword({
-  email,password
- });
+ const {error}=await db.auth.signInWithPassword({email,password});
 
  if(error){
   message("loginMsg",error.message);
@@ -262,7 +220,7 @@ async function login(){
 async function checkAdmin(){
  const {data,error}=await db.rpc("is_admin");
 
- if(error || data!==true){
+ if(error||data!==true){
   await db.auth.signOut();
   document.getElementById("app").classList.add("hidden");
   document.getElementById("login").classList.remove("hidden");
@@ -272,7 +230,6 @@ async function checkAdmin(){
 
  document.getElementById("login").classList.add("hidden");
  document.getElementById("app").classList.remove("hidden");
-
  await refreshAll();
 }
 
@@ -282,24 +239,23 @@ async function logout(){
 }
 
 function showPage(page){
- document.querySelectorAll(".page").forEach(el=>{
-  el.classList.add("hidden");
- });
+ document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));
  document.getElementById(page).classList.remove("hidden");
+
+ if(page==="dues") loadMonthlyDues();
 }
 
 async function refreshAll(){
  await loadStudents();
  await loadSubscriptions();
  await loadPayments();
+ await loadMonthlyDues();
  updateStats();
 }
 
 async function loadStudents(){
- const {data,error}=await db
-  .from("students")
-  .select("*")
-  .order("student_number",{ascending:true});
+ const {data,error}=await db.from("students")
+  .select("*").order("student_number",{ascending:true});
 
  if(error){
   message("studentMsg",error.message);
@@ -326,15 +282,14 @@ function showStudents(list){
  <p>الهاتف: ${escapeHTML(s.phone||"-")}</p>
  <p>ولي الأمر: ${escapeHTML(s.guardian_name||"-")}</p>
  <p>الصف: ${escapeHTML(s.class_name||"-")}</p>
- </div>
- `).join("");
+ <p>الحالة: ${s.is_active===false?"متوقف":"فعال"}</p>
+ </div>`).join("");
 }
 
 function searchStudents(){
  const q=document.getElementById("studentSearch").value.trim().toLowerCase();
-
  showStudents(students.filter(s=>
-  String(s.full_name||"").toLowerCase().includes(q) ||
+  String(s.full_name||"").toLowerCase().includes(q)||
   String(s.student_number||"").includes(q)
  ));
 }
@@ -362,10 +317,8 @@ async function addStudent(){
 
  message("studentMsg","تمت إضافة الطالب بنجاح.",true);
 
- ["studentName","studentPhone","guardianName",
-  "className","studentNotes"].forEach(id=>{
-   document.getElementById(id).value="";
- });
+ ["studentName","studentPhone","guardianName","className","studentNotes"]
+ .forEach(id=>document.getElementById(id).value="");
 
  await loadStudents();
  updateStats();
@@ -375,8 +328,7 @@ function fillStudentOptions(){
  const options=students.map(s=>`
  <option value="${escapeHTML(s.id)}">
  ${escapeHTML(s.student_number)} - ${escapeHTML(s.full_name)}
- </option>
- `).join("");
+ </option>`).join("");
 
  document.getElementById("subStudent").innerHTML=
   '<option value="">اختر الطالب</option>'+options;
@@ -388,10 +340,8 @@ function fillStudentOptions(){
 }
 
 async function loadSubscriptions(){
- const {data,error}=await db
-  .from("subscriptions")
-  .select("*")
-  .order("created_at",{ascending:false});
+ const {data,error}=await db.from("subscriptions")
+  .select("*").order("created_at",{ascending:false});
 
  if(error){
   message("subMsg",error.message);
@@ -416,7 +366,7 @@ function showSubscriptions(){
   return `
   <div class="record">
   <strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
-  <p>القيمة: ${escapeHTML(s.amount)} ${escapeHTML(s.currency)}</p>
+  <p>القسط الشهري: ${escapeHTML(s.amount)} ${escapeHTML(s.currency)}</p>
   <p>البداية: ${escapeHTML(s.start_date)}</p>
   <p>النهاية: ${escapeHTML(s.end_date||"-")}</p>
   </div>`;
@@ -428,7 +378,7 @@ async function addSubscription(){
  const amount=Number(document.getElementById("subAmount").value);
  const start_date=document.getElementById("subStart").value;
 
- if(!student_id || !Number.isFinite(amount) || amount<=0){
+ if(!student_id||!Number.isFinite(amount)||amount<=0){
   message("subMsg","اختر طالباً وأدخل قيمة صحيحة.");
   return;
  }
@@ -465,7 +415,7 @@ function fillSubscriptionOptions(){
  const studentId=document.getElementById("payStudent").value;
 
  const available=subscriptions.filter(s=>
-  !studentId || s.student_id===studentId
+  !studentId||s.student_id===studentId
  );
 
  document.getElementById("paySubscription").innerHTML=
@@ -473,19 +423,14 @@ function fillSubscriptionOptions(){
  available.map(s=>`
  <option value="${escapeHTML(s.id)}">
  ${escapeHTML(s.amount)} ${escapeHTML(s.currency)}
- </option>
- `).join("");
+ </option>`).join("");
 }
 
-document.getElementById("payStudent").addEventListener(
- "change",fillSubscriptionOptions
-);
+document.getElementById("payStudent").addEventListener("change",fillSubscriptionOptions);
 
 async function loadPayments(){
- const {data,error}=await db
-  .from("payments")
-  .select("*")
-  .order("payment_date",{ascending:false});
+ const {data,error}=await db.from("payments")
+  .select("*").order("payment_date",{ascending:false});
 
  if(error){
   message("payMsg",error.message);
@@ -506,7 +451,6 @@ function showPayments(){
 
  box.innerHTML=payments.map(p=>{
   const student=students.find(s=>s.id===p.student_id);
-
   return `
   <div class="record">
   <strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
@@ -521,13 +465,12 @@ async function addPayment(){
  const student_id=document.getElementById("payStudent").value;
  const amount=Number(document.getElementById("payAmount").value);
 
- if(!student_id || !Number.isFinite(amount) || amount<=0){
+ if(!student_id||!Number.isFinite(amount)||amount<=0){
   message("payMsg","اختر طالباً وأدخل مبلغاً صحيحاً.");
   return;
  }
 
- const subscription_id=
-  document.getElementById("paySubscription").value||null;
+ const subscription_id=document.getElementById("paySubscription").value||null;
 
  const {error}=await db.from("payments").insert({
   student_id,
@@ -551,10 +494,110 @@ async function addPayment(){
  updateStats();
 }
 
+async function generateMonthlyDues(){
+ const btn=document.querySelector('#dues button[onclick="generateMonthlyDues()"]');
+ btn.disabled=true;
+ btn.textContent="جاري توليد الأقساط...";
+
+ message("duesMsg","جاري تنفيذ العملية...");
+
+ const {data,error}=await db.rpc("generate_monthly_dues");
+
+ btn.disabled=false;
+ btn.textContent="توليد الأقساط الشهرية";
+
+ if(error){
+  message("duesMsg","تعذر توليد الأقساط: "+error.message);
+  return;
+ }
+
+ message("duesMsg","تمت العملية بنجاح. عدد الأقساط الجديدة: "+data,true);
+ await loadMonthlyDues();
+ updateStats();
+}
+
+async function loadMonthlyDues(){
+ const box=document.getElementById("monthlyDuesList");
+ box.textContent="جاري تحميل الأقساط...";
+
+ const {data,error}=await db.from("monthly_dues")
+  .select("*")
+  .order("due_month",{ascending:false});
+
+ if(error){
+  box.textContent="تعذر تحميل الأقساط: "+error.message;
+  return;
+ }
+
+ monthlyDues=data||[];
+ showMonthlyDues();
+}
+
+function showMonthlyDues(){
+ const box=document.getElementById("monthlyDuesList");
+
+ if(!monthlyDues.length){
+  box.textContent="لا توجد أقساط مولّدة حتى الآن.";
+  document.getElementById("duesTotal").textContent="0";
+  document.getElementById("duesPaid").textContent="0";
+  document.getElementById("duesRemaining").textContent="0";
+  return;
+ }
+
+ const totals={};
+
+ monthlyDues.forEach(d=>{
+  if(!totals[d.currency]){
+   totals[d.currency]={total:0,paid:0,remaining:0};
+  }
+
+  const amount=Number(d.amount);
+  const paid=Number(d.paid_amount);
+  totals[d.currency].total+=amount;
+  totals[d.currency].paid+=paid;
+  totals[d.currency].remaining+=amount-paid;
+ });
+
+ document.getElementById("duesTotal").textContent=monthlyDues.length;
+ document.getElementById("duesPaid").textContent=
+  Object.values(totals).reduce((a,b)=>a+b.paid,0).toFixed(2);
+ document.getElementById("duesRemaining").textContent=
+  Object.values(totals).reduce((a,b)=>a+b.remaining,0).toFixed(2);
+
+ box.innerHTML=monthlyDues.map(d=>{
+  const student=students.find(s=>s.id===d.student_id);
+  const amount=Number(d.amount);
+  const paid=Number(d.paid_amount);
+  const remaining=amount-paid;
+
+  let status="غير مدفوع";
+  let badge="unpaid";
+
+  if(remaining<=0){
+   status="مدفوع";
+   badge="paid";
+  }else if(paid>0){
+   status="مدفوع جزئياً";
+   badge="partial";
+  }
+
+  return `
+  <div class="record">
+   <strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
+   <p>الشهر: ${escapeHTML(d.due_month)}</p>
+   <p>القسط: ${amount.toFixed(2)} ${escapeHTML(d.currency)}</p>
+   <p>المدفوع: ${paid.toFixed(2)} ${escapeHTML(d.currency)}</p>
+   <p>المتبقي: ${remaining.toFixed(2)} ${escapeHTML(d.currency)}</p>
+   <span class="badge ${badge}">${status}</span>
+  </div>`;
+ }).join("");
+}
+
 function updateStats(){
  document.getElementById("studentCount").textContent=students.length;
  document.getElementById("subscriptionCount").textContent=subscriptions.length;
  document.getElementById("paymentCount").textContent=payments.length;
+ document.getElementById("dueCount").textContent=monthlyDues.length;
 
  document.getElementById("reportStudents").textContent=students.length;
  document.getElementById("reportSubs").textContent=subscriptions.length;
@@ -572,16 +615,12 @@ function updateStats(){
  <div class="record">
  إجمالي الدفعات بعملة ${escapeHTML(currency)}:
  <strong>${total.toFixed(2)}</strong>
- </div>
- `).join("")||"لا توجد دفعات مسجلة.";
+ </div>`).join("")||"لا توجد دفعات مسجلة.";
 }
 
-db.auth.getSession().then(async ({data})=>{
- if(data.session){
-  await checkAdmin();
- }
+db.auth.getSession().then(async({data})=>{
+ if(data.session) await checkAdmin();
 });
-
 </script>
 </body>
-  </html>
+</html>
