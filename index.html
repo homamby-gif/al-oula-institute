@@ -36,10 +36,12 @@ small{color:#64748b}
 .badge.active{background:#dcfce7;color:#166534}
 .currency-box{margin:12px 0;padding:14px;background:#f5f8fc;border:1px solid #e0e6ef;border-radius:10px}
 .currency-box h3{margin-top:0;color:#174477}
+
 @media(max-width:500px){
 .nav{grid-template-columns:repeat(2,1fr)}
 }
-</style></head><body><header>
+</style></head><body>
+<header>
 <h1>معهد العلا التعليمي</h1>
 <p>نحو مستقبل تعليمي أفضل</p>
 </header><div class="container"><section id="login" class="card">
@@ -66,21 +68,21 @@ small{color:#64748b}
 <button onclick="showPage('reports')">التقارير</button>
 </div><section id="students" class="page card">
 <h2>إدارة الطلاب</h2>
-<h3>إضافة طالب جديد</h3><input id="studentName" placeholder="اسم الطالب الكامل">
+<h3>إضافة طالب جديد</h3>
+<input id="studentName" placeholder="اسم الطالب الكامل">
 <input id="studentPhone" placeholder="رقم الهاتف">
 <input id="guardianName" placeholder="اسم ولي الأمر">
 <input id="className" placeholder="الصف أو الشعبة">
-<input id="studentNotes" placeholder="ملاحظات"><button onclick="addStudent()">حفظ الطالب</button>
-
-<div id="studentMsg" class="message"></div><hr>
+<input id="studentNotes" placeholder="ملاحظات">
+<button onclick="addStudent()">حفظ الطالب</button><div id="studentMsg" class="message"></div>
+<hr>
 <h3>قائمة الطلاب</h3>
 <input id="studentSearch" placeholder="ابحث بالاسم أو رقم الطالب" oninput="searchStudents()">
 <div id="studentsList">جاري التحميل...</div>
 </section><section id="subscriptions" class="page card hidden">
-<h2>إدارة الاشتراكات</h2><select id="subStudent"></select>
-<input id="subAmount" type="number" min="0" step="0.01" placeholder="القسط الشهري">
-
-<select id="subCurrency">
+<h2>إدارة الاشتراكات</h2>
+<select id="subStudent"></select>
+<input id="subAmount" type="number" min="0" step="0.01" placeholder="القسط الشهري"><select id="subCurrency">
 <option value="SYP">ليرة سورية SYP</option>
 <option value="USD">دولار USD</option>
 <option value="EUR">يورو EUR</option>
@@ -95,14 +97,14 @@ small{color:#64748b}
 
 <button onclick="addSubscription()">حفظ الاشتراك</button>
 
-<div id="subMsg" class="message"></div><hr>
+<div id="subMsg" class="message"></div>
+<hr>
 <h3>سجل الاشتراكات</h3>
 <div id="subscriptionsList"></div>
 </section><section id="payments" class="page card hidden">
-<h2>تسجيل دفعة مالية</h2><select id="payStudent"></select>
-<input id="payAmount" type="number" min="0" step="0.01" placeholder="قيمة الدفعة">
-
-<select id="payCurrency">
+<h2>تسجيل دفعة مالية</h2>
+<select id="payStudent"></select>
+<input id="payAmount" type="number" min="0" step="0.01" placeholder="قيمة الدفعة"><select id="payCurrency">
 <option value="SYP">ليرة سورية SYP</option>
 <option value="USD">دولار USD</option>
 <option value="EUR">يورو EUR</option>
@@ -111,7 +113,8 @@ small{color:#64748b}
 <option value="JOD">دينار أردني JOD</option>
 </select><input id="payNotes" placeholder="ملاحظات">
 <button id="savePaymentBtn" onclick="addPayment()">حفظ الدفعة وتوزيعها</button>
-<div id="payMsg" class="message"></div><hr>
+<div id="payMsg" class="message"></div>
+<hr>
 <h3>سجل الدفعات</h3>
 <div id="paymentsList"></div>
 </section><section id="dues" class="page card hidden">
@@ -119,7 +122,8 @@ small{color:#64748b}
 <p>تُنشأ الأقساط من تاريخ بداية الاشتراك، مع منع تكرار قسط الشهر نفسه.</p><button onclick="generateMonthlyDues()">توليد الأقساط الشهرية</button>
 <button class="secondary" onclick="loadMonthlyDues()">تحديث قائمة الأقساط</button>
 
-<div id="duesMsg" class="message"></div><hr><div class="grid">
+<div id="duesMsg" class="message"></div>
+<hr><div class="grid">
 <div class="stat"><strong id="duesTotal">0</strong>عدد الأقساط</div>
 <div class="stat"><strong id="duesPaid">0</strong>إجمالي المدفوع</div>
 <div class="stat"><strong id="duesRemaining">0</strong>إجمالي المتبقي</div>
@@ -405,14 +409,19 @@ color:#64748b;
 margin-top:12px;
 }
 
-</style><div class="backup-cover"><h1>معهد العلا التعليمي</h1>
-<p>نحو مستقبل تعليمي أفضل</p><h2>النسخة الاحتياطية للفواتير الشهرية</h2><p>تاريخ استخراج النسخة: ${escapeHTML(createdAt)}</p>
+</style><div class="backup-cover">
+<h1>معهد العلا التعليمي</h1>
+<p>نحو مستقبل تعليمي أفضل</p>
+<h2>النسخة الاحتياطية للفواتير الشهرية</h2>
+<p>تاريخ استخراج النسخة: ${escapeHTML(createdAt)}</p>
 <p>عدد الفواتير: ${dues.length}</p>
-<p>عدد الطلاب المسجلين: ${data.students.length}</p><hr><h2>ملخص المبالغ حسب العملة</h2>${summary||"<p>لا توجد مبالغ مسجلة.</p>"}
-
-<p>جميع العملات معروضة بشكل منفصل.</p></div><h2 class="invoice-list-title">قائمة الفواتير الشهرية</h2>${invoiceRows||"<p>لا توجد فواتير شهرية مسجلة.</p>"}
-
-<p class="report-note">
+<p>عدد الطلاب المسجلين: ${data.students.length}</p>
+<hr>
+<h2>ملخص المبالغ حسب العملة</h2>
+${summary||"<p>لا توجد مبالغ مسجلة.</p>"}
+<p>جميع العملات معروضة بشكل منفصل.</p>
+</div><h2 class="invoice-list-title">قائمة الفواتير الشهرية</h2>
+${invoiceRows||"<p>لا توجد فواتير شهرية مسجلة.</p>"}<p class="report-note">
 معهد العلا التعليمي — نسخة مستخرجة من سجل الأقساط الشهرية.
 </p></div>`;
 }async function downloadBackup(){
@@ -688,6 +697,8 @@ updateStats();
 
 }
 
+/* تم تصحيح الاقتباسات هنا حتى لا يتوقف JavaScript */
+
 function showStudents(list){
 
 const box=document.getElementById("studentsList");
@@ -703,9 +714,8 @@ const active=s.is_active!==false;
 
 return `
 
-<div class="student"><strong>رقم الطالب: ${escapeHTML(s.student_number)}</strong>
-
-<p>الاسم: ${escapeHTML(s.full_name)}</p>
+<div class="student">
+<strong>رقم الطالب: ${escapeHTML(s.student_number)}</strong><p>الاسم: ${escapeHTML(s.full_name)}</p>
 <p>الهاتف: ${escapeHTML(s.phone||"-")}</p>
 <p>ولي الأمر: ${escapeHTML(s.guardian_name||"-")}</p>
 <p>الصف: ${escapeHTML(s.class_name||"-")}</p><p>
@@ -823,16 +833,12 @@ const subscriptionOptions=activeStudents.map(s=>`
 
 <option value="${escapeHTML(s.id)}">
 ${escapeHTML(s.student_number)} - ${escapeHTML(s.full_name)}
-</option>`).join("");
-
-const paymentOptions=students.map(s=>`
+</option>`).join("");const paymentOptions=students.map(s=>`
 
 <option value="${escapeHTML(s.id)}">
 ${escapeHTML(s.student_number)} - ${escapeHTML(s.full_name)}
 ${s.is_active===false?" (متوقف)":""}
-</option>`).join("");
-
-document.getElementById("subStudent").innerHTML=
+</option>`).join("");document.getElementById("subStudent").innerHTML=
 '<option value="">اختر الطالب الفعال</option>'+subscriptionOptions;
 
 document.getElementById("payStudent").innerHTML=
@@ -873,12 +879,12 @@ const student=students.find(x=>x.id===s.student_id);
 
 return `
 
-<div class="record"><strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
-
-<p>القسط الشهري: ${escapeHTML(s.amount)} ${escapeHTML(s.currency)}</p>
+<div class="record">
+<strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong><p>القسط الشهري: ${escapeHTML(s.amount)} ${escapeHTML(s.currency)}</p>
 <p>البداية: ${escapeHTML(s.start_date)}</p>
 <p>النهاية: ${escapeHTML(s.end_date||"-")}</p>
-<p>الحالة: ${student?.is_active===false?"الطالب متوقف":"فعال"}</p></div>`;}).join("");
+<p>الحالة: ${student?.is_active===false?"الطالب متوقف":"فعال"}</p>
+</div>`;}).join("");
 
 }
 
@@ -964,11 +970,11 @@ const student=students.find(s=>s.id===p.student_id);
 
 return `
 
-<div class="record"><strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
-
-<p>المبلغ: ${escapeHTML(p.amount)} ${escapeHTML(p.currency)}</p>
+<div class="record">
+<strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong><p>المبلغ: ${escapeHTML(p.amount)} ${escapeHTML(p.currency)}</p>
 <p>التاريخ: ${escapeHTML(p.payment_date)}</p>
-<p>ملاحظات: ${escapeHTML(p.notes||"-")}</p></div>`;}).join("");
+<p>ملاحظات: ${escapeHTML(p.notes||"-")}</p>
+</div>`;}).join("");
 
 }
 
@@ -1139,11 +1145,12 @@ document.getElementById("duesRemaining").textContent=Object.keys(totals).length+
 
 currencyBox.innerHTML=Object.entries(totals).map(([currency,t])=>`
 
-<div class="currency-box"><h3>${escapeHTML(currency)}</h3><p>إجمالي الأقساط: <strong>${money(t.total)}</strong></p>
+<div class="currency-box">
+<h3>${escapeHTML(currency)}</h3>
+<p>إجمالي الأقساط: <strong>${money(t.total)}</strong></p>
 <p>المدفوع: <strong>${money(t.paid)}</strong></p>
-<p>المتبقي: <strong>${money(t.remaining)}</strong></p></div>`).join("");
-
-box.innerHTML=monthlyDues.map(d=>{
+<p>المتبقي: <strong>${money(t.remaining)}</strong></p>
+</div>`).join("");box.innerHTML=monthlyDues.map(d=>{
 
 const student=students.find(s=>s.id===d.student_id);
 
@@ -1164,13 +1171,12 @@ badge="partial";
 
 return `
 
-<div class="record"><strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
-
-<p>الشهر: ${escapeHTML(d.due_month)}</p>
+<div class="record">
+<strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong><p>الشهر: ${escapeHTML(d.due_month)}</p>
 <p>القسط: ${money(amount)} ${escapeHTML(d.currency)}</p>
 <p>المدفوع: ${money(paid)} ${escapeHTML(d.currency)}</p>
-<p>المتبقي: ${money(remaining)} ${escapeHTML(d.currency)}</p><span class="badge ${badge}">${status}</span>
-
+<p>المتبقي: ${money(remaining)} ${escapeHTML(d.currency)}</p>
+<span class="badge ${badge}">${status}</span>
 </div>`;}).join("");
 
 }
@@ -1196,12 +1202,10 @@ const box=document.getElementById("currencyReports");
 
 box.innerHTML=Object.entries(totals).map(([currency,total])=>`
 
-<div class="record">إجمالي الدفعات بعملة ${escapeHTML(currency)}:
+<div class="record">
+إجمالي الدفعات بعملة ${escapeHTML(currency)}:
 <strong>${money(total)}</strong>
-
-</div>`).join("")||"لا توجد دفعات مسجلة.";
-
-}
+</div>`).join("")||"لا توجد دفعات مسجلة.";}
 
 /* فحص جلسة الدخول عند فتح الموقع */
 
@@ -1222,5 +1226,6 @@ console.error("Authentication initialization error:",error);
 
 });
 
-</script></body>
-  </html>
+</script>
+</body>
+</html>
