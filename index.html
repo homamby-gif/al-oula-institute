@@ -79,20 +79,19 @@ small{color:#64748b}
 </section><section id="subscriptions" class="page card hidden">
 <h2>إدارة الاشتراكات</h2>
 <select id="subStudent"></select>
-<input id="subAmount" type="number" min="0" step="0.01" placeholder="القسط الشهري">
-<select id="subCurrency">
+<input id="subAmount" type="number" min="0" step="0.01" placeholder="القسط الشهري"><select id="subCurrency">
 <option value="SYP">ليرة سورية SYP</option>
 <option value="USD">دولار USD</option>
 <option value="EUR">يورو EUR</option>
 <option value="TRY">ليرة تركية TRY</option>
 <option value="SAR">ريال سعودي SAR</option>
 <option value="JOD">دينار أردني JOD</option>
-</select>
-<label>تاريخ بداية الاشتراك</label>
+</select><label>تاريخ بداية الاشتراك</label>
 <input id="subStart" type="date">
 <label>تاريخ نهاية الاشتراك (اختياري)</label>
 <input id="subEnd" type="date">
 <button onclick="addSubscription()">حفظ الاشتراك</button>
+
 <div id="subMsg" class="message"></div>
 <hr>
 <h3>سجل الاشتراكات</h3>
@@ -100,16 +99,14 @@ small{color:#64748b}
 </section><section id="payments" class="page card hidden">
 <h2>تسجيل دفعة مالية</h2>
 <select id="payStudent"></select>
-<input id="payAmount" type="number" min="0" step="0.01" placeholder="قيمة الدفعة">
-<select id="payCurrency">
+<input id="payAmount" type="number" min="0" step="0.01" placeholder="قيمة الدفعة"><select id="payCurrency">
 <option value="SYP">ليرة سورية SYP</option>
 <option value="USD">دولار USD</option>
 <option value="EUR">يورو EUR</option>
 <option value="TRY">ليرة تركية TRY</option>
 <option value="SAR">ريال سعودي SAR</option>
 <option value="JOD">دينار أردني JOD</option>
-</select>
-<input id="payNotes" placeholder="ملاحظات">
+</select><input id="payNotes" placeholder="ملاحظات">
 <button id="savePaymentBtn" onclick="addPayment()">حفظ الدفعة وتوزيعها</button>
 <div id="payMsg" class="message"></div>
 <hr>
@@ -121,13 +118,11 @@ small{color:#64748b}
 <button onclick="generateMonthlyDues()">توليد الأقساط الشهرية</button>
 <button class="secondary" onclick="loadMonthlyDues()">تحديث قائمة الأقساط</button>
 <div id="duesMsg" class="message"></div>
-<hr>
-<div class="grid">
+<hr><div class="grid">
 <div class="stat"><strong id="duesTotal">0</strong>عدد الأقساط</div>
 <div class="stat"><strong id="duesPaid">0</strong>إجمالي المدفوع</div>
 <div class="stat"><strong id="duesRemaining">0</strong>إجمالي المتبقي</div>
-</div>
-<div id="duesCurrencyTotals"></div>
+</div><div id="duesCurrencyTotals"></div>
 <hr>
 <div id="monthlyDuesList">جاري التحميل...</div>
 </section><section id="reports" class="page card hidden">
@@ -139,6 +134,8 @@ small{color:#64748b}
 <div id="currencyReports"></div>
 </section></section>
 </div><script>
+"use strict";
+
 const SUPABASE_URL="https://iwcckeeqkdzhbcrjaati.supabase.co";
 const SUPABASE_KEY="sb_publishable_alGYs3zGvicQNzqLx5KVjA_GrBo6SHU";
 
@@ -362,7 +359,7 @@ width:100%;
 padding:25px 18px;
 text-align:center;
 border:2px solid #142b50;
-margin:0 0 0;
+margin:0;
 page-break-after:always;
 break-after:page;
 }
@@ -476,6 +473,7 @@ width:100%;
 }
 
 .invoice-row:last-child{border-bottom:0}
+
 .invoice-row span{
 color:#475569;
 flex:1;
@@ -606,10 +604,6 @@ reportElement.id="pdfBackupInvoices";
 reportElement.dir="rtl";
 reportElement.lang="ar";
 
-/*
-المقاس هنا يساوي عرض صفحة A4 ناقص هامشي PDF:
-210mm - 8mm - 8mm = 194mm
-*/
 reportElement.style.cssText=[
 "position:absolute",
 "top:0",
@@ -802,6 +796,7 @@ fillStudentOptions();
 updateStats();
 }
 
+/* تم إصلاح هذه الدالة: علامات الاقتباس داخل الأزرار */
 function showStudents(list){
 
 const box=document.getElementById("studentsList");
@@ -817,9 +812,8 @@ const active=s.is_active!==false;
 
 return `
 
-<div class="student"><strong>رقم الطالب: ${escapeHTML(s.student_number)}</strong>
-
-<p>الاسم: ${escapeHTML(s.full_name)}</p>
+<div class="student">
+<strong>رقم الطالب: ${escapeHTML(s.student_number)}</strong><p>الاسم: ${escapeHTML(s.full_name)}</p>
 <p>الهاتف: ${escapeHTML(s.phone||"-")}</p>
 <p>ولي الأمر: ${escapeHTML(s.guardian_name||"-")}</p>
 <p>الصف: ${escapeHTML(s.class_name||"-")}</p><p>
@@ -969,12 +963,13 @@ const student=students.find(x=>x.id===s.student_id);
 
 return `
 
-<div class="record"><strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
-
+<div class="record">
+<strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
 <p>القسط الشهري: ${escapeHTML(s.amount)} ${escapeHTML(s.currency)}</p>
 <p>البداية: ${escapeHTML(s.start_date)}</p>
 <p>النهاية: ${escapeHTML(s.end_date||"-")}</p>
-<p>الحالة: ${student?.is_active===false?"الطالب متوقف":"فعال"}</p></div>`;
+<p>الحالة: ${student?.is_active===false?"الطالب متوقف":"فعال"}</p>
+</div>`;
 }).join("");
 }async function addSubscription(){
 
@@ -1055,11 +1050,12 @@ const student=students.find(s=>s.id===p.student_id);
 
 return `
 
-<div class="record"><strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
-
+<div class="record">
+<strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
 <p>المبلغ: ${escapeHTML(p.amount)} ${escapeHTML(p.currency)}</p>
 <p>التاريخ: ${escapeHTML(p.payment_date)}</p>
-<p>ملاحظات: ${escapeHTML(p.notes||"-")}</p></div>`;
+<p>ملاحظات: ${escapeHTML(p.notes||"-")}</p>
+</div>`;
 }).join("");
 }async function addPayment(){
 
@@ -1242,13 +1238,13 @@ badge="partial";
 
 return `
 
-<div class="record"><strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
-
+<div class="record">
+<strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
 <p>الشهر: ${escapeHTML(d.due_month)}</p>
 <p>القسط: ${money(amount)} ${escapeHTML(d.currency)}</p>
 <p>المدفوع: ${money(paid)} ${escapeHTML(d.currency)}</p>
-<p>المتبقي: ${money(remaining)} ${escapeHTML(d.currency)}</p><span class="badge ${badge}">${status}</span>
-
+<p>المتبقي: ${money(remaining)} ${escapeHTML(d.currency)}</p>
+<span class="badge ${badge}">${status}</span>
 </div>`;
 }).join("");
 }function updateStats(){
@@ -1294,6 +1290,7 @@ await checkAdmin();
 console.error("Authentication initialization error:",error);
 
 });
+</script>
 
-</script></body>
+</body>
 </html>
