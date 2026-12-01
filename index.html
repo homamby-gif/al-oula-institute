@@ -18,6 +18,7 @@ h2{color:#17365f;margin-top:0}
 input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #d5dce8;border-radius:8px;font-size:15px}
 button{background:#1b477b;color:white;border:0;cursor:pointer;font-weight:bold}
 button:hover{background:#12345d}
+button:disabled{opacity:.6;cursor:not-allowed}
 button.secondary{background:#64748b}
 button.danger{background:#b42318}
 .hidden{display:none!important}
@@ -35,6 +36,8 @@ small{color:#64748b}
 .badge.paid{background:#dcfce7;color:#166534}
 .badge.partial{background:#fef3c7;color:#92400e}
 .badge.unpaid{background:#fee2e2;color:#991b1b}
+.currency-box{margin:12px 0;padding:14px;background:#f5f8fc;border:1px solid #e0e6ef;border-radius:10px}
+.currency-box h3{margin-top:0;color:#174477}
 @media(max-width:500px){.nav{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -51,7 +54,7 @@ small{color:#64748b}
 <h2>تسجيل دخول الإدارة</h2>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
-<button onclick="login()">تسجيل الدخول</button>
+<button id="loginBtn" onclick="login()">تسجيل الدخول</button>
 <div id="loginMsg" class="message"></div>
 </section>
 
@@ -119,7 +122,6 @@ small{color:#64748b}
 <section id="payments" class="page card hidden">
 <h2>تسجيل دفعة مالية</h2>
 <select id="payStudent"></select>
-<select id="paySubscription"></select>
 <input id="payAmount" type="number" min="0" step="0.01" placeholder="قيمة الدفعة">
 <select id="payCurrency">
 <option value="SYP">ليرة سورية SYP</option>
@@ -130,7 +132,7 @@ small{color:#64748b}
 <option value="JOD">دينار أردني JOD</option>
 </select>
 <input id="payNotes" placeholder="ملاحظات">
-<button onclick="addPayment()">حفظ الدفعة</button>
+<button id="savePaymentBtn" onclick="addPayment()">حفظ الدفعة وتوزيعها</button>
 <div id="payMsg" class="message"></div>
 <hr>
 <h3>سجل الدفعات</h3>
@@ -147,7 +149,7 @@ small{color:#64748b}
 <div class="grid">
 <div class="stat">
 <strong id="duesTotal">0</strong>
-إجمالي الأقساط
+عدد الأقساط
 </div>
 <div class="stat">
 <strong id="duesPaid">0</strong>
@@ -158,6 +160,8 @@ small{color:#64748b}
 إجمالي المتبقي
 </div>
 </div>
+<div id="duesCurrencyTotals"></div>
+<hr>
 <div id="monthlyDuesList">جاري التحميل...</div>
 </section>
 
@@ -196,18 +200,26 @@ function message(id,text,success=false){
  el.className=success?"message success":"message";
 }
 
+function money(value){
+ return Number(value||0).toFixed(2);
+}
+
 async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
+ const btn=document.getElementById("loginBtn");
 
  if(!email||!password){
   message("loginMsg","أدخل البريد الإلكتروني وكلمة المرور.");
   return;
  }
 
+ btn.disabled=true;
  message("loginMsg","جاري تسجيل الدخول...");
 
  const {error}=await db.auth.signInWithPassword({email,password});
+
+ btn.disabled=false;
 
  if(error){
   message("loginMsg",error.message);
@@ -335,8 +347,6 @@ function fillStudentOptions(){
 
  document.getElementById("payStudent").innerHTML=
   '<option value="">اختر الطالب</option>'+options;
-
- fillSubscriptionOptions();
 }
 
 async function loadSubscriptions(){
@@ -350,7 +360,6 @@ async function loadSubscriptions(){
 
  subscriptions=data||[];
  showSubscriptions();
- fillSubscriptionOptions();
 }
 
 function showSubscriptions(){
@@ -411,23 +420,6 @@ async function addSubscription(){
  updateStats();
 }
 
-function fillSubscriptionOptions(){
- const studentId=document.getElementById("payStudent").value;
-
- const available=subscriptions.filter(s=>
-  !studentId||s.student_id===studentId
- );
-
- document.getElementById("paySubscription").innerHTML=
- '<option value="">بدون ربط باشتراك محدد</option>'+
- available.map(s=>`
- <option value="${escapeHTML(s.id)}">
- ${escapeHTML(s.amount)} ${escapeHTML(s.currency)}
- </option>`).join("");
-}
-
-document.getElementById("payStudent").addEventListener("change",fillSubscriptionOptions);
-
 async function loadPayments(){
  const {data,error}=await db.from("payments")
   .select("*").order("payment_date",{ascending:false});
@@ -464,34 +456,53 @@ function showPayments(){
 async function addPayment(){
  const student_id=document.getElementById("payStudent").value;
  const amount=Number(document.getElementById("payAmount").value);
+ const currency=document.getElementById("payCurrency").value;
+ const notes=document.getElementById("payNotes").value.trim();
+ const btn=document.getElementById("savePaymentBtn");
 
  if(!student_id||!Number.isFinite(amount)||amount<=0){
   message("payMsg","اختر طالباً وأدخل مبلغاً صحيحاً.");
   return;
  }
 
- const subscription_id=document.getElementById("paySubscription").value||null;
+ btn.disabled=true;
+ btn.textContent="جاري تسجيل الدفعة...";
+ message("payMsg","جاري تسجيل الدفعة وتوزيعها على الأقساط...");
 
- const {error}=await db.from("payments").insert({
-  student_id,
-  subscription_id,
-  amount,
-  currency:document.getElementById("payCurrency").value,
-  notes:document.getElementById("payNotes").value.trim()
- });
+ try{
+  const {data,error}=await db.rpc("register_student_payment",{
+   p_student_id:student_id,
+   p_amount:amount,
+   p_currency:currency,
+   p_notes:notes||null
+  });
 
- if(error){
-  message("payMsg",error.message);
-  return;
+  if(error){
+   message("payMsg","تعذر تسجيل الدفعة: "+error.message);
+   return;
+  }
+
+  message(
+   "payMsg",
+   "تم تسجيل الدفعة بنجاح. الموزع على الأقساط: "+
+   money(data.allocated_amount)+" "+currency+
+   " — الرصيد الزائد: "+money(data.surplus_amount)+" "+currency,
+   true
+  );
+
+  document.getElementById("payAmount").value="";
+  document.getElementById("payNotes").value="";
+
+  await loadPayments();
+  await loadMonthlyDues();
+  updateStats();
+
+ }catch(error){
+  message("payMsg","حدث خطأ أثناء تسجيل الدفعة: "+error.message);
+ }finally{
+  btn.disabled=false;
+  btn.textContent="حفظ الدفعة وتوزيعها";
  }
-
- message("payMsg","تم تسجيل الدفعة بنجاح.",true);
-
- document.getElementById("payAmount").value="";
- document.getElementById("payNotes").value="";
-
- await loadPayments();
- updateStats();
 }
 
 async function generateMonthlyDues(){
@@ -501,19 +512,22 @@ async function generateMonthlyDues(){
 
  message("duesMsg","جاري تنفيذ العملية...");
 
- const {data,error}=await db.rpc("generate_monthly_dues");
+ try{
+  const {data,error}=await db.rpc("generate_monthly_dues");
 
- btn.disabled=false;
- btn.textContent="توليد الأقساط الشهرية";
+  if(error){
+   message("duesMsg","تعذر توليد الأقساط: "+error.message);
+   return;
+  }
 
- if(error){
-  message("duesMsg","تعذر توليد الأقساط: "+error.message);
-  return;
+  message("duesMsg","تمت العملية بنجاح. عدد الأقساط الجديدة: "+data,true);
+  await loadMonthlyDues();
+  updateStats();
+
+ }finally{
+  btn.disabled=false;
+  btn.textContent="توليد الأقساط الشهرية";
  }
-
- message("duesMsg","تمت العملية بنجاح. عدد الأقساط الجديدة: "+data,true);
- await loadMonthlyDues();
- updateStats();
 }
 
 async function loadMonthlyDues(){
@@ -531,16 +545,19 @@ async function loadMonthlyDues(){
 
  monthlyDues=data||[];
  showMonthlyDues();
+ updateStats();
 }
 
 function showMonthlyDues(){
  const box=document.getElementById("monthlyDuesList");
+ const currencyBox=document.getElementById("duesCurrencyTotals");
 
  if(!monthlyDues.length){
   box.textContent="لا توجد أقساط مولّدة حتى الآن.";
   document.getElementById("duesTotal").textContent="0";
   document.getElementById("duesPaid").textContent="0";
   document.getElementById("duesRemaining").textContent="0";
+  currencyBox.innerHTML="";
   return;
  }
 
@@ -553,16 +570,29 @@ function showMonthlyDues(){
 
   const amount=Number(d.amount);
   const paid=Number(d.paid_amount);
+
   totals[d.currency].total+=amount;
   totals[d.currency].paid+=paid;
   totals[d.currency].remaining+=amount-paid;
  });
 
  document.getElementById("duesTotal").textContent=monthlyDues.length;
+
+ // الأرقام المالية تظهر منفصلة لكل عملة.
  document.getElementById("duesPaid").textContent=
-  Object.values(totals).reduce((a,b)=>a+b.paid,0).toFixed(2);
+  Object.keys(totals).length+" عملات";
+
  document.getElementById("duesRemaining").textContent=
-  Object.values(totals).reduce((a,b)=>a+b.remaining,0).toFixed(2);
+  Object.keys(totals).length+" عملات";
+
+ currencyBox.innerHTML=Object.entries(totals).map(([currency,t])=>`
+ <div class="currency-box">
+  <h3>${escapeHTML(currency)}</h3>
+  <p>إجمالي الأقساط: <strong>${money(t.total)}</strong></p>
+  <p>المدفوع: <strong>${money(t.paid)}</strong></p>
+  <p>المتبقي: <strong>${money(t.remaining)}</strong></p>
+ </div>
+ `).join("");
 
  box.innerHTML=monthlyDues.map(d=>{
   const student=students.find(s=>s.id===d.student_id);
@@ -585,9 +615,9 @@ function showMonthlyDues(){
   <div class="record">
    <strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
    <p>الشهر: ${escapeHTML(d.due_month)}</p>
-   <p>القسط: ${amount.toFixed(2)} ${escapeHTML(d.currency)}</p>
-   <p>المدفوع: ${paid.toFixed(2)} ${escapeHTML(d.currency)}</p>
-   <p>المتبقي: ${remaining.toFixed(2)} ${escapeHTML(d.currency)}</p>
+   <p>القسط: ${money(amount)} ${escapeHTML(d.currency)}</p>
+   <p>المدفوع: ${money(paid)} ${escapeHTML(d.currency)}</p>
+   <p>المتبقي: ${money(remaining)} ${escapeHTML(d.currency)}</p>
    <span class="badge ${badge}">${status}</span>
   </div>`;
  }).join("");
@@ -614,7 +644,7 @@ function updateStats(){
  box.innerHTML=Object.entries(totals).map(([currency,total])=>`
  <div class="record">
  إجمالي الدفعات بعملة ${escapeHTML(currency)}:
- <strong>${total.toFixed(2)}</strong>
+ <strong>${money(total)}</strong>
  </div>`).join("")||"لا توجد دفعات مسجلة.";
 }
 
