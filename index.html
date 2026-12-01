@@ -1,14 +1,8 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html><html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>معهد العلا التعليمي</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-
-<style>
+<title>معهد العلا التعليمي</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script><style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f5fa;color:#17233b;font-family:Arial,sans-serif}
 header{background:#142b50;color:white;text-align:center;padding:25px 12px}
@@ -43,51 +37,32 @@ small{color:#64748b}
 .currency-box{margin:12px 0;padding:14px;background:#f5f8fc;border:1px solid #e0e6ef;border-radius:10px}
 .currency-box h3{margin-top:0;color:#174477}
 @media(max-width:500px){.nav{grid-template-columns:repeat(2,1fr)}}
-</style>
-</head>
-
-<body>
-
-<header>
+</style></head><body><header>
 <h1>معهد العلا التعليمي</h1>
 <p>نحو مستقبل تعليمي أفضل</p>
-</header>
-
-<div class="container">
-
-<section id="login" class="card">
+</header><div class="container"><section id="login" class="card">
 <h2>تسجيل دخول الإدارة</h2>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
 <button id="loginBtn" onclick="login()">تسجيل الدخول</button>
 <div id="loginMsg" class="message"></div>
-</section>
-
-<section id="app" class="hidden">
-
-<div class="card">
+</section><section id="app" class="hidden"><div class="card">
 <h2>مرحباً بك في لوحة الإدارة</h2>
 <button id="backupBtn" onclick="downloadBackup()">تنزيل نسخة احتياطية PDF</button>
 <div id="backupMsg" class="message"></div>
 <button class="secondary" onclick="logout()">تسجيل الخروج</button>
-</div>
-
-<div class="grid">
+</div><div class="grid">
 <div class="stat"><strong id="studentCount">0</strong>الطلاب</div>
 <div class="stat"><strong id="subscriptionCount">0</strong>الاشتراكات</div>
 <div class="stat"><strong id="paymentCount">0</strong>الدفعات</div>
 <div class="stat"><strong id="dueCount">0</strong>الأقساط</div>
-</div>
-
-<div class="nav">
+</div><div class="nav">
 <button onclick="showPage('students')">الطلاب</button>
 <button onclick="showPage('subscriptions')">الاشتراكات</button>
 <button onclick="showPage('payments')">الدفعات</button>
 <button onclick="showPage('dues')">الأقساط الشهرية</button>
 <button onclick="showPage('reports')">التقارير</button>
-</div>
-
-<section id="students" class="page card">
+</div><section id="students" class="page card">
 <h2>إدارة الطلاب</h2>
 <h3>إضافة طالب جديد</h3>
 <input id="studentName" placeholder="اسم الطالب الكامل">
@@ -101,9 +76,7 @@ small{color:#64748b}
 <h3>قائمة الطلاب</h3>
 <input id="studentSearch" placeholder="ابحث بالاسم أو رقم الطالب" oninput="searchStudents()">
 <div id="studentsList">جاري التحميل...</div>
-</section>
-
-<section id="subscriptions" class="page card hidden">
+</section><section id="subscriptions" class="page card hidden">
 <h2>إدارة الاشتراكات</h2>
 <select id="subStudent"></select>
 <input id="subAmount" type="number" min="0" step="0.01" placeholder="القسط الشهري">
@@ -124,9 +97,7 @@ small{color:#64748b}
 <hr>
 <h3>سجل الاشتراكات</h3>
 <div id="subscriptionsList"></div>
-</section>
-
-<section id="payments" class="page card hidden">
+</section><section id="payments" class="page card hidden">
 <h2>تسجيل دفعة مالية</h2>
 <select id="payStudent"></select>
 <input id="payAmount" type="number" min="0" step="0.01" placeholder="قيمة الدفعة">
@@ -144,9 +115,7 @@ small{color:#64748b}
 <hr>
 <h3>سجل الدفعات</h3>
 <div id="paymentsList"></div>
-</section>
-
-<section id="dues" class="page card hidden">
+</section><section id="dues" class="page card hidden">
 <h2>الأقساط الشهرية</h2>
 <p>تُنشأ الأقساط من تاريخ بداية الاشتراك، مع منع تكرار قسط الشهر نفسه.</p>
 <button onclick="generateMonthlyDues()">توليد الأقساط الشهرية</button>
@@ -161,21 +130,15 @@ small{color:#64748b}
 <div id="duesCurrencyTotals"></div>
 <hr>
 <div id="monthlyDuesList">جاري التحميل...</div>
-</section>
-
-<section id="reports" class="page card hidden">
+</section><section id="reports" class="page card hidden">
 <h2>التقارير والإحصائيات</h2>
 <p>عدد الطلاب: <strong id="reportStudents">0</strong></p>
 <p>عدد الاشتراكات: <strong id="reportSubs">0</strong></p>
 <p>عدد الدفعات: <strong id="reportPays">0</strong></p>
 <small>تُعرض المبالغ حسب عملتها، ولا تُجمع العملات المختلفة معاً.</small>
 <div id="currencyReports"></div>
-</section>
-
-</section>
-</div>
-
-<script>
+</section></section>
+</div><script>
 const SUPABASE_URL="https://iwcckeeqkdzhbcrjaati.supabase.co";
 const SUPABASE_KEY="sb_publishable_alGYs3zGvicQNzqLx5KVjA_GrBo6SHU";
 
@@ -186,7 +149,6 @@ let subscriptions=[];
 let payments=[];
 let monthlyDues=[];
 
-/* تصحيح دالة حماية النصوص */
 function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,function(c){
 return {
@@ -210,7 +172,6 @@ function money(value){
 return Number(value||0).toFixed(2);
 }
 
-/* أدوات النسخ الاحتياطي */
 function backupDate(value){
 if(!value)return "-";
 const d=new Date(value);
@@ -242,7 +203,7 @@ start+=pageSize;
 return result;
 }
 
-/* إنشاء صفحة فاتورة مستقلة لكل قسط شهري */
+/* إنشاء فاتورة مستقلة لكل قسط شهري */
 function buildInvoicesReport(data,createdAt){
 
 const studentMap=new Map(
@@ -384,43 +345,48 @@ return `
 
 <style>
 .pdf-invoices{
-width:100%;
+width:194mm;
+max-width:194mm;
+margin:0 auto;
+padding:0;
 background:#fff;
 color:#17233b;
 font-family:Arial,sans-serif;
 direction:rtl;
 text-align:right;
+overflow:visible;
 }
 
 .backup-cover{
-padding:35px 24px;
+width:100%;
+padding:25px 18px;
 text-align:center;
-border:3px solid #142b50;
-margin-bottom:18px;
+border:2px solid #142b50;
+margin:0 0 0;
 page-break-after:always;
 break-after:page;
 }
 
 .backup-cover h1{
 color:#142b50;
-font-size:27px;
+font-size:25px;
 margin:15px 0;
 }
 
 .backup-cover p{
-font-size:15px;
+font-size:14px;
 color:#475569;
 }
 
 .backup-cover h2{
-margin-top:35px;
-font-size:21px;
+margin-top:25px;
+font-size:19px;
 }
 
 .summary-item{
 border:1px solid #d5dce8;
-padding:12px;
-margin:12px 0;
+padding:10px;
+margin:10px 0;
 border-radius:8px;
 text-align:right;
 }
@@ -435,13 +401,15 @@ margin:0 0 8px;
 .invoice-page{
 width:100%;
 min-height:250mm;
-padding:12mm;
+padding:10mm;
+margin:0;
 background:#fff;
 position:relative;
 page-break-after:always;
 break-after:page;
 page-break-inside:avoid;
 break-inside:avoid;
+overflow:visible;
 }
 
 .invoice-page:last-child{
@@ -453,63 +421,74 @@ break-after:auto;
 background:#142b50;
 color:white;
 text-align:center;
-padding:22px 12px;
+padding:18px 10px;
 border-radius:8px;
 }
 
 .invoice-top h1{
 margin:0 0 8px;
-font-size:25px;
+font-size:23px;
 color:white;
 }
 
 .invoice-top p{
 margin:0;
-font-size:16px;
+font-size:15px;
 }
 
 .invoice-number{
 display:flex;
 justify-content:space-between;
-gap:10px;
+gap:8px;
 flex-wrap:wrap;
-margin:20px 0;
-padding:12px;
+margin:15px 0;
+padding:10px;
 background:#f0f5fb;
 border:1px solid #d5dce8;
-font-size:12px;
+font-size:11px;
 }
 
 .invoice-student,.invoice-details{
+width:100%;
 border:1px solid #d5dce8;
 border-radius:9px;
-padding:17px;
-margin:18px 0;
+padding:13px;
+margin:14px 0;
 }
 
 .invoice-student h3,.invoice-details h3{
 color:#17365f;
-margin:0 0 14px;
-padding-bottom:9px;
+margin:0 0 12px;
+padding-bottom:8px;
 border-bottom:2px solid #1b477b;
-font-size:17px;
+font-size:16px;
 }
 
 .invoice-row{
 display:flex;
 justify-content:space-between;
-gap:12px;
-padding:12px 5px;
+align-items:flex-start;
+gap:10px;
+padding:10px 4px;
 border-bottom:1px solid #e5eaf1;
-font-size:14px;
+font-size:13px;
+width:100%;
 }
 
 .invoice-row:last-child{border-bottom:0}
-.invoice-row span{color:#475569}
+.invoice-row span{
+color:#475569;
+flex:1;
+min-width:0;
+}
 
 .invoice-row strong{
 color:#17233b;
 text-align:left;
+flex:1;
+min-width:0;
+overflow-wrap:anywhere;
+word-break:normal;
 }
 
 .remaining-row{
@@ -521,8 +500,8 @@ border-radius:6px;
 .remaining-row strong{color:#b42318}
 
 .invoice-status{
-margin-top:17px;
-font-size:15px;
+margin-top:15px;
+font-size:14px;
 font-weight:bold;
 }
 
@@ -531,7 +510,7 @@ display:inline-block;
 padding:7px 15px;
 border-radius:20px;
 margin-right:8px;
-font-size:13px;
+font-size:12px;
 }
 
 .invoice-badge.paid{
@@ -550,15 +529,15 @@ color:#991b1b;
 }
 
 .invoice-footer{
-margin-top:45px;
-padding-top:15px;
+margin-top:35px;
+padding-top:12px;
 text-align:center;
 border-top:1px solid #d5dce8;
 color:#475569;
 }
 
 .invoice-footer p{
-font-size:15px;
+font-size:14px;
 font-weight:bold;
 color:#17365f;
 }
@@ -567,9 +546,7 @@ color:#17365f;
 font-size:10px;
 color:#64748b;
 }
-</style>
-
-<div class="backup-cover">
+</style><div class="backup-cover">
 <h1>معهد العلا التعليمي</h1>
 <p>نحو مستقبل تعليمي أفضل</p>
 <h2>النسخة الاحتياطية للفواتير الشهرية</h2>
@@ -580,14 +557,10 @@ color:#64748b;
 <h2>ملخص المبالغ حسب العملة</h2>
 ${summary||"<p>لا توجد مبالغ مسجلة.</p>"}
 <p>جميع العملات معروضة بشكل منفصل.</p>
-</div>
-
-${invoices||'<div class="invoice-page"><h2>لا توجد فواتير شهرية مسجلة.</h2></div>'}
+</div>${invoices||'<div class="invoice-page"><h2>لا توجد فواتير شهرية مسجلة.</h2></div>'}
 
 </div>`;
-}
-
-/* إنشاء نسخة PDF واحدة لجميع الفواتير الشهرية */
+}/* إنشاء نسخة PDF واحدة لجميع الفواتير الشهرية */
 async function downloadBackup(){
 
 const btn=document.getElementById("backupBtn");
@@ -633,17 +606,25 @@ reportElement.id="pdfBackupInvoices";
 reportElement.dir="rtl";
 reportElement.lang="ar";
 
+/*
+المقاس هنا يساوي عرض صفحة A4 ناقص هامشي PDF:
+210mm - 8mm - 8mm = 194mm
+*/
 reportElement.style.cssText=[
-"position:fixed",
+"position:absolute",
 "top:0",
 "left:0",
-"width:210mm",
+"width:194mm",
+"max-width:194mm",
+"margin:0",
+"padding:0",
 "background:#ffffff",
 "z-index:999999",
 "display:block",
 "visibility:visible",
 "opacity:1",
-"pointer-events:none"
+"pointer-events:none",
+"overflow:visible"
 ].join(";");
 
 reportElement.innerHTML=reportHTML;
@@ -671,7 +652,7 @@ message(
 );
 
 const options={
-margin:8,
+margin:[8,8,8,8],
 filename:fileName,
 image:{
 type:"jpeg",
@@ -693,7 +674,6 @@ orientation:"portrait"
 },
 pagebreak:{
 mode:["css","legacy"],
-before:".invoice-page",
 avoid:[".invoice-row",".invoice-student",".invoice-details"]
 }
 };
@@ -703,7 +683,6 @@ await html2pdf()
 .from(report)
 .save();
 
-/* تصحيح استدعاء رسالة النجاح */
 message(
 "backupMsg",
 "تم إنشاء ملف PDF واحد بنجاح، ويحتوي على "+
@@ -837,31 +816,25 @@ box.innerHTML=list.map(s=>{
 const active=s.is_active!==false;
 
 return `
-<div class="student">
 
-<strong>رقم الطالب: ${escapeHTML(s.student_number)}</strong>
+<div class="student"><strong>رقم الطالب: ${escapeHTML(s.student_number)}</strong>
+
 <p>الاسم: ${escapeHTML(s.full_name)}</p>
 <p>الهاتف: ${escapeHTML(s.phone||"-")}</p>
 <p>ولي الأمر: ${escapeHTML(s.guardian_name||"-")}</p>
-<p>الصف: ${escapeHTML(s.class_name||"-")}</p>
-
-<p>
+<p>الصف: ${escapeHTML(s.class_name||"-")}</p><p>
 الحالة:
 <span class="badge ${active?"active":"stopped"}">
 ${active?"فعال":"متوقف"}
 </span>
-</p>
-
-${active
-? `<button class="danger" onclick="stopStudent('${escapeHTML(s.id)}')">إيقاف الطالب</button>`
-: `<p><small>تاريخ الإيقاف: ${escapeHTML(s.stopped_at||"-")}</small></p>`
+</p>${active
+? "<button class="danger" onclick="stopStudent('${escapeHTML(s.id)}')">إيقاف الطالب</button>"
+: "<p><small>تاريخ الإيقاف: ${escapeHTML(s.stopped_at||"-")}</small></p>"
 }
 
 </div>`;
 }).join("");
-}
-
-async function stopStudent(studentId){
+}async function stopStudent(studentId){
 
 const student=students.find(s=>s.id===studentId);
 
@@ -948,19 +921,17 @@ function fillStudentOptions(){
 const activeStudents=students.filter(s=>s.is_active!==false);
 
 const subscriptionOptions=activeStudents.map(s=>`
+
 <option value="${escapeHTML(s.id)}">
 ${escapeHTML(s.student_number)} - ${escapeHTML(s.full_name)}
 </option>
-`).join("");
+`).join("");const paymentOptions=students.map(s=>`
 
-const paymentOptions=students.map(s=>`
 <option value="${escapeHTML(s.id)}">
 ${escapeHTML(s.student_number)} - ${escapeHTML(s.full_name)}
 ${s.is_active===false?" (متوقف)":""}
 </option>
-`).join("");
-
-document.getElementById("subStudent").innerHTML=
+`).join("");document.getElementById("subStudent").innerHTML=
 '<option value="">اختر الطالب الفعال</option>'+subscriptionOptions;
 
 document.getElementById("payStudent").innerHTML=
@@ -997,20 +968,15 @@ box.innerHTML=subscriptions.map(s=>{
 const student=students.find(x=>x.id===s.student_id);
 
 return `
-<div class="record">
 
-<strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
+<div class="record"><strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
 
 <p>القسط الشهري: ${escapeHTML(s.amount)} ${escapeHTML(s.currency)}</p>
 <p>البداية: ${escapeHTML(s.start_date)}</p>
 <p>النهاية: ${escapeHTML(s.end_date||"-")}</p>
-<p>الحالة: ${student?.is_active===false?"الطالب متوقف":"فعال"}</p>
-
-</div>`;
+<p>الحالة: ${student?.is_active===false?"الطالب متوقف":"فعال"}</p></div>`;
 }).join("");
-}
-
-async function addSubscription(){
+}async function addSubscription(){
 
 const student_id=document.getElementById("subStudent").value;
 const amount=Number(document.getElementById("subAmount").value);
@@ -1088,19 +1054,14 @@ box.innerHTML=payments.map(p=>{
 const student=students.find(s=>s.id===p.student_id);
 
 return `
-<div class="record">
 
-<strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
+<div class="record"><strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
 
 <p>المبلغ: ${escapeHTML(p.amount)} ${escapeHTML(p.currency)}</p>
 <p>التاريخ: ${escapeHTML(p.payment_date)}</p>
-<p>ملاحظات: ${escapeHTML(p.notes||"-")}</p>
-
-</div>`;
+<p>ملاحظات: ${escapeHTML(p.notes||"-")}</p></div>`;
 }).join("");
-}
-
-async function addPayment(){
+}async function addPayment(){
 
 const student_id=document.getElementById("payStudent").value;
 const amount=Number(document.getElementById("payAmount").value);
@@ -1260,9 +1221,7 @@ currencyBox.innerHTML=Object.entries(totals).map(([currency,t])=>`
 <p>المدفوع: <strong>${money(t.paid)}</strong></p>
 <p>المتبقي: <strong>${money(t.remaining)}</strong></p>
 </div>
-`).join("");
-
-box.innerHTML=monthlyDues.map(d=>{
+`).join("");box.innerHTML=monthlyDues.map(d=>{
 
 const student=students.find(s=>s.id===d.student_id);
 
@@ -1282,22 +1241,17 @@ badge="partial";
 }
 
 return `
-<div class="record">
 
-<strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
+<div class="record"><strong>${escapeHTML(student?.full_name||"طالب غير معروف")}</strong>
 
 <p>الشهر: ${escapeHTML(d.due_month)}</p>
 <p>القسط: ${money(amount)} ${escapeHTML(d.currency)}</p>
 <p>المدفوع: ${money(paid)} ${escapeHTML(d.currency)}</p>
-<p>المتبقي: ${money(remaining)} ${escapeHTML(d.currency)}</p>
-
-<span class="badge ${badge}">${status}</span>
+<p>المتبقي: ${money(remaining)} ${escapeHTML(d.currency)}</p><span class="badge ${badge}">${status}</span>
 
 </div>`;
 }).join("");
-}
-
-function updateStats(){
+}function updateStats(){
 
 document.getElementById("studentCount").textContent=students.length;
 document.getElementById("subscriptionCount").textContent=subscriptions.length;
@@ -1323,9 +1277,7 @@ box.innerHTML=Object.entries(totals).map(([currency,total])=>`
 <strong>${money(total)}</strong>
 </div>
 `).join("")||"لا توجد دفعات مسجلة.";
-}
-
-/* فحص جلسة الدخول عند فتح الموقع */
+}/* فحص جلسة الدخول عند فتح الموقع */
 db.auth.getSession().then(async({data,error})=>{
 
 if(error){
@@ -1343,7 +1295,5 @@ console.error("Authentication initialization error:",error);
 
 });
 
-</script>
-
-</body>
+</script></body>
 </html>
